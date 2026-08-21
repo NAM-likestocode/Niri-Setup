@@ -1,0 +1,26 @@
+# Structure and behavior stay here; palette lives in themes/current.
+font=JetBrainsMono Nerd Font 11
+width=360
+height=140
+outer-margin=14
+margin=8
+padding=14
+border-size=2
+border-radius=12
+icons=1
+max-icon-size=48
+markup=1
+actions=1
+format=<b>%s</b>\n%b
+max-visible=5
+max-history=30
+default-timeout=6000
+ignore-timeout=0
+layer=overlay
+anchor=top-right
+sort=-time
+include=~/Projects/niri-desktop/themes/current/mako.conf
+
+[urgency=high]
+default-timeout=0
+border-color=#f7768e

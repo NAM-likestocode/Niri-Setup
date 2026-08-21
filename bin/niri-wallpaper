@@ -1,0 +1,55 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+ROOT=$(cd -- "$(dirname -- "$(readlink -f -- "${BASH_SOURCE[0]}")")/.." && pwd)
+STATE_DIR=${XDG_STATE_HOME:-$HOME/.local/state}/niri-desktop
+STATE_FILE=$STATE_DIR/wallpaper
+DEFAULT_WALLPAPER=$ROOT/wallpapers/midnight.png
+mkdir -p "$STATE_DIR" "$HOME/Media/Pictures/Wallpapers"
+
+ensure_daemon() {
+    if ! awww query >/dev/null 2>&1; then
+        awww-daemon --quiet >/dev/null 2>&1 &
+        for _ in {1..20}; do
+            awww query >/dev/null 2>&1 && return 0
+            sleep 0.1
+        done
+        printf 'awww daemon did not become ready.\n' >&2
+        return 1
+    fi
+}
+
+set_wallpaper() {
+    local image=$1
+    [[ -f "$image" ]] || { printf 'Wallpaper not found: %s\n' "$image" >&2; exit 1; }
+    ensure_daemon
+    awww img "$image" --resize crop --transition-type any --transition-duration 0.8 --transition-fps 60
+    printf '%s\n' "$image" > "$STATE_FILE"
+}
+
+case ${1:-choose} in
+    default)
+        set_wallpaper "$DEFAULT_WALLPAPER"
+        ;;
+    restore)
+        if [[ -s "$STATE_FILE" ]] && [[ -f $(<"$STATE_FILE") ]]; then
+            set_wallpaper "$(<"$STATE_FILE")"
+        else
+            set_wallpaper "$DEFAULT_WALLPAPER"
+        fi
+        ;;
+    choose)
+        mapfile -t files < <(
+            find "$ROOT/wallpapers" "$HOME/Media/Pictures/Wallpapers" \
+                -maxdepth 2 -type f \
+                \( -iname '*.png' -o -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.webp' -o -iname '*.gif' \) \
+                -print 2>/dev/null | sort -u
+        )
+        ((${#files[@]})) || { printf 'No wallpapers found.\n' >&2; exit 1; }
+        choice=$(printf '%s\n' "${files[@]}" | fuzzel --dmenu --prompt='Wallpaper  ' --placeholder='Choose an image…') || exit 0
+        [[ -n "$choice" ]] && set_wallpaper "$choice"
+        ;;
+    *)
+        set_wallpaper "$1"
+        ;;
+esac

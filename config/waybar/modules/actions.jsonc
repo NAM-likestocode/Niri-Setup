@@ -1,0 +1,36 @@
+{
+  "custom/launcher": {
+    "format": "󰣇",
+    "tooltip": true,
+    "tooltip-format": "Applications · Super+D\nLeft click: launcher\nRight click: terminal",
+    "on-click": "fuzzel",
+    "on-click-right": "kitty"
+  },
+  "clock": {
+    "interval": 1,
+    "format": "{:%H\n%M}",
+    "format-alt": "{:%d\n%b}",
+    "tooltip-format": "<tt><small>{calendar}</small></tt>"
+  },
+  "niri/workspaces": {
+    "format": "{icon}",
+    "format-icons": {
+      "default": "󰄰",
+      "active": "󰄯",
+      "urgent": "󰀦"
+    },
+    "on-click": "activate"
+  },
+  "custom/help": {
+    "format": "󰋖",
+    "tooltip": true,
+    "tooltip-format": "Keybind guide · Super+K",
+    "on-click": "niri msg action show-hotkey-overlay"
+  },
+  "custom/session": {
+    "format": "󰐥",
+    "tooltip": true,
+    "tooltip-format": "Session menu · Super+Shift+E",
+    "on-click": "niri-session-menu"
+  }
+}

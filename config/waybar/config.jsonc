@@ -1,0 +1,39 @@
+{
+  "name": "niri-main",
+  "layer": "top",
+  "position": "left",
+  "width": 50,
+  "margin-top": 8,
+  "margin-bottom": 8,
+  "margin-left": 8,
+  "margin-right": 0,
+  "spacing": 4,
+  "reload_style_on_change": true,
+  "on-sigusr1": "toggle",
+  "on-sigusr2": "reload",
+  "include": [
+    "~/Projects/niri-desktop/config/waybar/modules/actions.jsonc",
+    "~/Projects/niri-desktop/config/waybar/modules/media.jsonc",
+    "~/Projects/niri-desktop/config/waybar/modules/system.jsonc"
+  ],
+  "modules-left": [
+    "custom/launcher",
+    "clock",
+    "niri/workspaces"
+  ],
+  "modules-center": [
+    "mpris"
+  ],
+  "modules-right": [
+    "privacy",
+    "tray",
+    "network",
+    "bluetooth",
+    "pulseaudio#microphone",
+    "pulseaudio",
+    "backlight",
+    "battery",
+    "custom/help",
+    "custom/session"
+  ]
+}

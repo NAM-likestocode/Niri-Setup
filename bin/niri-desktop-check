@@ -1,0 +1,37 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+ROOT=$(cd -- "$(dirname -- "$(readlink -f -- "${BASH_SOURCE[0]}")")/.." && pwd)
+
+printf 'Checking Niri...\n'
+niri validate --config "$ROOT/config/niri/config.kdl"
+
+printf 'Checking Waybar JSON...\n'
+python3 - "$ROOT" <<'PY'
+import json
+import pathlib
+import sys
+root = pathlib.Path(sys.argv[1])
+for path in [root / "config/waybar/config.jsonc", *sorted((root / "config/waybar/modules").glob("*.jsonc"))]:
+    with path.open(encoding="utf-8") as handle:
+        json.load(handle)
+    print(f"  valid: {path.relative_to(root)}")
+PY
+
+printf 'Checking Fuzzel...\n'
+fuzzel --check-config --config "$ROOT/config/fuzzel/fuzzel.ini"
+
+printf 'Checking scripts...\n'
+for script in "$ROOT"/bin/*; do
+    [[ -f "$script" ]] || continue
+    case "$script" in
+        *.py) PYTHONPYCACHEPREFIX=${TMPDIR:-/tmp}/niri-desktop-pycache python3 -m py_compile "$script" ;;
+        *) bash -n "$script" ;;
+    esac
+done
+
+for command in niri waybar kitty alacritty fuzzel mako swaylock awww awww-daemon; do
+    command -v "$command" >/dev/null || { printf 'Missing command: %s\n' "$command" >&2; exit 1; }
+done
+
+printf 'All desktop checks passed.\n'

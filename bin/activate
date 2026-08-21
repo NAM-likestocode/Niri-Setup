@@ -1,0 +1,37 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+ROOT=$(cd -- "$(dirname -- "$(readlink -f -- "${BASH_SOURCE[0]}")")/.." && pwd)
+CONFIG_HOME=${XDG_CONFIG_HOME:-$HOME/.config}
+STATE_HOME=${XDG_STATE_HOME:-$HOME/.local/state}
+STAMP=$(date +%Y%m%d-%H%M%S)
+BACKUP=$STATE_HOME/niri-desktop/backups/$STAMP
+
+"$ROOT/bin/niri-desktop-check"
+mkdir -p "$CONFIG_HOME" "$HOME/.local/bin" "$HOME/Media/Pictures/Screenshots" "$HOME/Media/Pictures/Wallpapers"
+
+link_with_backup() {
+    local source=$1 target=$2 relative_backup=$3
+    if [[ -L "$target" ]] && [[ $(readlink -f "$target") == $(readlink -f "$source") ]]; then
+        return 0
+    fi
+    if [[ -e "$target" || -L "$target" ]]; then
+        mkdir -p "$BACKUP/$(dirname "$relative_backup")"
+        mv "$target" "$BACKUP/$relative_backup"
+    fi
+    ln -s "$source" "$target"
+    printf 'Linked %s -> %s\n' "$target" "$source"
+}
+
+for name in niri waybar kitty fuzzel mako swaylock; do
+    link_with_backup "$ROOT/config/$name" "$CONFIG_HOME/$name" "config/$name"
+done
+for name in niri-desktop-check niri-desktop-reload niri-wallpaper niri-session-menu niri-theme; do
+    link_with_backup "$ROOT/bin/$name" "$HOME/.local/bin/$name" "bin/$name"
+done
+
+if [[ -d "$BACKUP" ]]; then
+    printf 'Previous files backed up to %s\n' "$BACKUP"
+else
+    printf 'No existing managed files needed backup.\n'
+fi

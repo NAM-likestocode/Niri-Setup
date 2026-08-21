@@ -1,0 +1,15 @@
+input {
+    keyboard {
+        xkb {
+            layout "ch"
+        }
+        numlock
+    }
+
+    touchpad {
+        tap
+        natural-scroll
+    }
+
+    workspace-auto-back-and-forth
+}

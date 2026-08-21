@@ -1,0 +1,36 @@
+// Consistent geometry without depending on application themes.
+window-rule {
+    geometry-corner-radius 12
+    clip-to-geometry true
+}
+
+window-rule {
+    match is-active=false
+    opacity 0.96
+}
+
+window-rule {
+    match app-id=r#"firefox$"# title="^Picture-in-Picture$"
+    open-floating true
+}
+
+// File choosers and short-lived utility dialogs should not become full columns.
+window-rule {
+    match app-id=r#"^(org\.gtk\.FileChooserDialog|zenity)$"#
+    match title=r#".*(Open|Save|Select|Properties|Preferences|Authentication).*"#
+    open-floating true
+    default-column-width { fixed 820; }
+    max-height 900
+}
+
+window-rule {
+    match app-id=r#"^(nm-connection-editor|blueman-manager|pavucontrol)$"#
+    open-floating true
+    default-column-width { fixed 900; }
+}
+
+window-rule {
+    match app-id=r#"^polkit-gnome-authentication-agent-1$"#
+    match title=r#".*Authentication.*"#
+    open-floating true
+}

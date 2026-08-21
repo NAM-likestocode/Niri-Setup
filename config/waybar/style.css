@@ -1,0 +1,127 @@
+@import url("./theme.css");
+
+* {
+  border: none;
+  border-radius: 0;
+  min-height: 0;
+  font-family: "JetBrainsMono Nerd Font Propo";
+  font-size: 15px;
+  box-shadow: none;
+}
+
+window#waybar {
+  background: transparent;
+  color: @text;
+}
+
+.modules-left,
+.modules-center,
+.modules-right {
+  background: alpha(@surface, 0.94);
+  border: 1px solid alpha(@outline, 0.8);
+  border-radius: 15px;
+  padding: 5px 4px;
+}
+
+button {
+  color: @muted;
+  background: transparent;
+  border-radius: 10px;
+  transition: all 120ms ease;
+}
+
+button:hover,
+#custom-launcher:hover,
+#clock:hover,
+#mpris:hover,
+#tray:hover,
+#privacy:hover,
+#network:hover,
+#bluetooth:hover,
+#pulseaudio:hover,
+#backlight:hover,
+#battery:hover,
+#custom-help:hover,
+#custom-session:hover {
+  color: @text;
+  background: alpha(@surface_high, 0.9);
+}
+
+#custom-launcher,
+#clock,
+#mpris,
+#tray,
+#privacy,
+#network,
+#bluetooth,
+#pulseaudio,
+#backlight,
+#battery,
+#custom-help,
+#custom-session {
+  min-width: 34px;
+  min-height: 32px;
+  padding: 2px;
+  border-radius: 10px;
+}
+
+#custom-launcher {
+  color: @blue;
+  font-size: 20px;
+  margin-bottom: 3px;
+}
+
+#clock {
+  color: @cyan;
+  font-size: 12px;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+
+#workspaces button {
+  min-width: 34px;
+  min-height: 28px;
+  padding: 0;
+  color: @muted;
+}
+
+#workspaces button.active {
+  color: @base;
+  background: @blue;
+}
+
+#workspaces button.urgent {
+  color: @base;
+  background: @red;
+}
+
+#mpris { color: @mauve; }
+#privacy { color: @yellow; }
+#network.wifi { color: @green; }
+#network.disconnected { color: @red; }
+#bluetooth.connected { color: @blue; }
+#pulseaudio { color: @cyan; }
+#pulseaudio.muted { color: @muted; }
+#pulseaudio.microphone { color: @green; }
+#pulseaudio.microphone.source-muted { color: @red; }
+#backlight { color: @yellow; }
+#battery { color: @green; }
+#battery.warning { color: @yellow; }
+#battery.critical { color: @red; }
+#custom-help { color: @blue; }
+#custom-session { color: @red; }
+
+#tray > .passive { -gtk-icon-effect: dim; }
+
+menu,
+tooltip {
+  background: @surface;
+  color: @text;
+  border: 1px solid @outline;
+  border-radius: 10px;
+}
+
+tooltip label {
+  color: @text;
+  padding: 6px;
+}

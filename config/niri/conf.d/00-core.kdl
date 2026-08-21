@@ -1,0 +1,11 @@
+prefer-no-csd
+screenshot-path "~/Media/Pictures/Screenshots/%Y-%m-%d_%H-%M-%S.png"
+
+hotkey-overlay {
+    skip-at-startup
+}
+
+cursor {
+    hide-when-typing
+    hide-after-inactive-ms 4000
+}

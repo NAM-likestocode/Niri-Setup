@@ -1,0 +1,14 @@
+// Niri entry point. Keep this file short; edit the named modules instead.
+include "conf.d/00-core.kdl"
+include "conf.d/10-input.kdl"
+include "conf.d/20-layout.kdl"
+include "conf.d/30-startup.kdl"
+include "conf.d/40-theme.kdl"
+include "conf.d/50-binds-apps.kdl"
+include "conf.d/51-binds-navigation.kdl"
+include "conf.d/52-binds-system.kdl"
+include "conf.d/60-window-rules.kdl"
+include "conf.d/70-environment.kdl"
+
+// Machine-only output and GPU settings override tracked defaults.
+include optional=true "local.kdl"

@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+ROOT=$(cd -- "$(dirname -- "$(readlink -f -- "${BASH_SOURCE[0]}")")/.." && pwd)
+"$ROOT/bin/niri-desktop-check"
+
+# Niri watches the main file and every supported include. Touching the entry
+# point also handles an atomically switched theme symlink.
+touch "$ROOT/config/niri/config.kdl"
+
+if pgrep -x waybar >/dev/null; then
+    pkill -USR2 -x waybar
+fi
+if pgrep -x mako >/dev/null; then
+    makoctl reload
+fi
+
+printf 'Desktop configuration reloaded. Kitty theme changes apply to new windows.\n'

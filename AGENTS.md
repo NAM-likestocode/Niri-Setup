@@ -1,0 +1,28 @@
+# Niri desktop project instructions
+
+This repository is the source of truth for the user's Niri desktop configuration.
+
+## Design rules
+
+- Keep the setup modular. Put compositor behavior, keybinds, visual themes, app configuration, and machine-specific settings in separate files.
+- Prefer documented, stable features from Niri and each component over patches, copied installers, or internal APIs.
+- Do not replace this setup wholesale with someone else's dotfiles. Borrow ideas selectively and preserve the local structure.
+- Keep machine-specific output and GPU settings in `config/niri/local.kdl`; that file is intentionally ignored by Git.
+- Keep active paths under `~/.config` as symlinks into this repository. Do not edit generated caches or package-owned files.
+- Preserve Kitty as the primary terminal and Alacritty as the fallback unless the user explicitly changes that choice.
+- Preserve `Mod+K` as the keybind guide unless the user explicitly changes it.
+- Add a new component in its own clearly named file or directory and document it in `README.md`.
+- Validate before activation with `bin/niri-desktop-check`. Never reload a config that does not validate.
+- Use official Arch packages where practical. Explain source and risk before introducing AUR or other third-party packages.
+
+## Active layout
+
+- `config/niri/` — compositor configuration, split through supported KDL includes
+- `config/waybar/` — bar layout, modules, and CSS
+- `config/kitty/` — terminal behavior and theme include
+- `config/fuzzel/` — launcher behavior; colors come from the active theme
+- `config/mako/` — notification behavior; colors come from the active theme
+- `config/swaylock/` — lock-screen config linked from the active theme
+- `themes/` — coordinated component palettes; `current` selects one
+- `wallpapers/` — tracked defaults; personal wallpapers may live in `~/Media/Pictures/Wallpapers`
+- `bin/` — small user-facing management commands

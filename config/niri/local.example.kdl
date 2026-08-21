@@ -1,0 +1,10 @@
+// Copy to local.kdl for machine-specific settings. local.kdl is ignored by Git.
+output "eDP-1" {
+    mode "1920x1080@144.000"
+    scale 1
+}
+
+// Keep compositing on the integrated GPU on hybrid-graphics laptops.
+debug {
+    render-drm-device "/dev/dri/by-path/pci-0000:00:02.0-render"
+}
