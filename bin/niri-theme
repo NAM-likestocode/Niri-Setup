@@ -2,26 +2,37 @@
 set -euo pipefail
 
 ROOT=$(cd -- "$(dirname -- "$(readlink -f -- "${BASH_SOURCE[0]}")")/.." && pwd)
+STATE_DIR=${XDG_STATE_HOME:-$HOME/.local/state}/niri-desktop
+mkdir -p "$STATE_DIR"
 
 if (($# == 0)); then
     current=$(basename -- "$(readlink -f "$ROOT/themes/current")")
     printf 'Available themes (* active):\n'
+    [[ "$current" == generated ]] && marker='*' || marker=' '
+    printf '%s auto (generated from the current wallpaper)\n' "$marker"
     for path in "$ROOT"/themes/*; do
         [[ -d "$path" && ! -L "$path" ]] || continue
         name=$(basename -- "$path")
+        [[ "$name" == generated ]] && continue
         [[ "$name" == "$current" ]] && marker='*' || marker=' '
         printf '%s %s\n' "$marker" "$name"
     done
     exit 0
 fi
 
+if [[ $1 == auto ]]; then
+    "$ROOT/bin/niri-auto-theme" "${2:-}"
+    exit 0
+fi
+
 theme=$1
 target=$ROOT/themes/$theme
-[[ -d "$target" ]] || { printf 'Unknown theme: %s\n' "$theme" >&2; exit 1; }
-for file in niri.kdl waybar.css kitty.conf fuzzel.ini mako.conf swaylock.conf; do
+[[ -d "$target" && "$theme" != generated ]] || { printf 'Unknown static theme: %s\n' "$theme" >&2; exit 1; }
+for file in niri.kdl waybar.css kitty.conf alacritty.toml fuzzel.ini mako.conf swaylock.conf; do
     [[ -f "$target/$file" ]] || { printf 'Theme is missing %s\n' "$file" >&2; exit 1; }
 done
 
 ln -sfn "$theme" "$ROOT/themes/current"
+printf 'static:%s\n' "$theme" > "$STATE_DIR/theme-mode"
 "$ROOT/bin/niri-desktop-reload"
-printf 'Active theme: %s\n' "$theme"
+printf 'Active static theme: %s\n' "$theme"

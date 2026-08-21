@@ -1,0 +1,72 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+ROOT=$(cd -- "$(dirname -- "$(readlink -f -- "${BASH_SOURCE[0]}")")/.." && pwd)
+STATE_DIR=${XDG_STATE_HOME:-$HOME/.local/state}/niri-desktop
+CURRENT_LINK=$ROOT/themes/current
+GENERATED_DIR=$ROOT/themes/generated
+CONFIG=$ROOT/config/matugen/config.toml
+IMAGE=${1:-}
+
+if [[ -z "$IMAGE" ]]; then
+    if [[ -s "$STATE_DIR/wallpaper" ]]; then
+        IMAGE=$(<"$STATE_DIR/wallpaper")
+    else
+        printf 'No wallpaper was supplied and no active wallpaper is recorded.\n' >&2
+        exit 1
+    fi
+fi
+
+IMAGE=$(readlink -f -- "$IMAGE")
+[[ -f "$IMAGE" ]] || { printf 'Wallpaper not found: %s\n' "$IMAGE" >&2; exit 1; }
+command -v matugen >/dev/null || { printf 'Matugen is not installed.\n' >&2; exit 1; }
+mkdir -p "$GENERATED_DIR" "$STATE_DIR"
+
+old_target=$(readlink "$CURRENT_LINK" 2>/dev/null || printf 'midnight')
+
+matugen image "$IMAGE" \
+    --config "$CONFIG" \
+    --mode dark \
+    --type scheme-fidelity \
+    --contrast 0.15 \
+    --quiet
+
+for file in niri.kdl waybar.css kitty.conf alacritty.toml fuzzel.ini mako.conf swaylock.conf palette.json; do
+    [[ -s "$GENERATED_DIR/$file" ]] || { printf 'Matugen did not generate %s.\n' "$file" >&2; exit 1; }
+done
+
+niri validate --config "$GENERATED_DIR/niri.kdl" >/dev/null
+fuzzel --check-config --config "$GENERATED_DIR/fuzzel.ini"
+python3 - "$GENERATED_DIR" <<'PY'
+import json
+import pathlib
+import sys
+import tomllib
+root = pathlib.Path(sys.argv[1])
+with (root / "alacritty.toml").open("rb") as handle:
+    tomllib.load(handle)
+with (root / "palette.json").open(encoding="utf-8") as handle:
+    json.load(handle)
+PY
+
+ln -sfn generated "$CURRENT_LINK"
+if ! "$ROOT/bin/niri-desktop-check" >/dev/null; then
+    ln -sfn "$old_target" "$CURRENT_LINK"
+    printf 'Generated theme failed full validation; restored %s.\n' "$old_target" >&2
+    exit 1
+fi
+
+printf 'auto\n' > "$STATE_DIR/theme-mode"
+printf '%s\n' "$IMAGE" > "$STATE_DIR/theme-wallpaper"
+touch "$ROOT/config/niri/config.kdl"
+pgrep -x waybar >/dev/null && pkill -USR2 -x waybar || true
+pgrep -x mako >/dev/null && makoctl reload || true
+gsettings set org.gnome.desktop.interface color-scheme prefer-dark >/dev/null 2>&1 || true
+
+if [[ ${NIRI_THEME_NOTIFY:-1} == 1 ]] && command -v notify-send >/dev/null; then
+    source_color=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["source"])' "$GENERATED_DIR/palette.json")
+    notify-send -a 'Niri Desktop' 'Wallpaper theme applied' "Palette source: $source_color"
+fi
+
+printf 'Generated dark theme from %s\n' "$IMAGE"
+printf 'Existing Kitty windows can reload with Ctrl+Shift+F5; new windows use it automatically.\n'

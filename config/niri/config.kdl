@@ -2,6 +2,7 @@
 include "conf.d/00-core.kdl"
 include "conf.d/10-input.kdl"
 include "conf.d/20-layout.kdl"
+include "conf.d/25-animations.kdl"
 include "conf.d/30-startup.kdl"
 include "conf.d/40-theme.kdl"
 include "conf.d/50-binds-apps.kdl"

@@ -18,6 +18,26 @@ for path in [root / "config/waybar/config.jsonc", *sorted((root / "config/waybar
     print(f"  valid: {path.relative_to(root)}")
 PY
 
+printf 'Checking TOML and active theme...\n'
+python3 - "$ROOT" <<'PY'
+import pathlib
+import sys
+import tomllib
+root = pathlib.Path(sys.argv[1])
+for path in [
+    root / "config/matugen/config.toml",
+    root / "config/alacritty/alacritty.toml",
+    root / "themes/current/alacritty.toml",
+]:
+    with path.open("rb") as handle:
+        tomllib.load(handle)
+    print(f"  valid: {path.relative_to(root)}")
+for name in ["niri.kdl", "waybar.css", "kitty.conf", "alacritty.toml", "fuzzel.ini", "mako.conf", "swaylock.conf"]:
+    path = root / "themes/current" / name
+    if not path.is_file():
+        raise SystemExit(f"Active theme is missing: {name}")
+PY
+
 printf 'Checking Fuzzel...\n'
 fuzzel --check-config --config "$ROOT/config/fuzzel/fuzzel.ini"
 
@@ -30,7 +50,7 @@ for script in "$ROOT"/bin/*; do
     esac
 done
 
-for command in niri waybar kitty alacritty fuzzel mako swaylock awww awww-daemon; do
+for command in niri waybar kitty alacritty fuzzel mako swaylock awww awww-daemon matugen; do
     command -v "$command" >/dev/null || { printf 'Missing command: %s\n' "$command" >&2; exit 1; }
 done
 

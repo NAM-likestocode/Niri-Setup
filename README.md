@@ -5,12 +5,13 @@ An original, modular Arch Linux desktop inspired by the clean Saatvik Niri setup
 ## Stack
 
 - **Compositor:** Niri
-- **Bar:** Waybar, vertical and component-based
+- **Bar:** Waybar, slim vertical edge rail
 - **Primary terminal:** Kitty
 - **Fallback terminal:** Alacritty
 - **Launcher:** Fuzzel
 - **Notifications:** Mako
 - **Wallpaper:** awww
+- **Wallpaper palette:** Matugen
 - **Lock screen:** swaylock
 
 All pieces are independent. Updating or replacing one component should not require rewriting the rest.
@@ -21,33 +22,57 @@ All pieces are independent. Updating or replacing one component should not requi
 config/
 ├── niri/
 │   ├── config.kdl          # short include-only entry point
-│   ├── conf.d/             # core, input, layout, startup, binds, rules
+│   ├── conf.d/             # core, input, layout, motion, startup, binds, rules
 │   ├── local.example.kdl   # machine-specific example
 │   └── local.kdl           # active machine settings; ignored by Git
-├── waybar/
-│   ├── config.jsonc        # bar placement and module order
-│   ├── modules/            # module behavior grouped by purpose
-│   └── style.css           # component styling
-├── kitty/                  # terminal behavior and keybindings
+├── waybar/                 # bar placement, modules, and component styling
+├── kitty/                  # primary terminal behavior and keybindings
+├── alacritty/              # fallback terminal behavior
 ├── fuzzel/                 # launcher behavior
 ├── mako/                   # notification behavior
-└── swaylock/               # lock-screen theme link
+├── swaylock/               # lock-screen theme link
+└── matugen/                # wallpaper palette config and source templates
 themes/
-├── current -> midnight     # active coordinated palette
-└── midnight/               # Niri, Waybar, Kitty, Fuzzel, Mako, swaylock
+├── current                 # runtime selector; ignored by Git
+├── generated/              # current wallpaper palette; ignored by Git
+└── midnight/               # tracked static fallback palette
 wallpapers/                 # tracked default wallpapers
-bin/                        # activate, validate, reload, theme and menus
+bin/                        # activate, validate, reload, wallpaper, and theme tools
 ```
 
-The active `~/.config/{niri,waybar,kitty,fuzzel,mako,swaylock}` paths are symlinks into this repository. Original configs are backed up under `~/.local/state/niri-desktop/backups/`.
+The active component directories under `~/.config` are symlinks into this repository. Original configs are backed up under `~/.local/state/niri-desktop/backups/`.
+
+## Wallpaper-driven themes
+
+Choosing a wallpaper automatically generates a coordinated **dark** palette for Niri, Waybar, Kitty, Alacritty, Fuzzel, Mako, and swaylock. Generated output stays ignored so ordinary wallpaper changes never dirty Git.
+
+```bash
+niri-wallpaper                  # choose a local wallpaper and apply its palette
+niri-wallpaper sources          # open a curated wallpaper source
+niri-auto-theme /path/image     # regenerate from one image
+niri-theme                      # show automatic and static modes
+niri-theme auto                 # regenerate from the current wallpaper
+niri-theme midnight             # temporarily use the static fallback
+```
+
+Existing Kitty windows reload their config with `Ctrl+Shift+F5`; new Kitty windows use the palette automatically. Other managed components reload automatically.
+
+## Good wallpaper sources
+
+- [Unsplash dark minimal photography](https://unsplash.com/s/photos/dark-minimal-wallpaper) — strong photography and clear personal-use terms
+- [Pexels dark wallpapers](https://www.pexels.com/search/dark%20wallpaper/) — free high-resolution photography
+- [Wallhaven dark minimal search](https://wallhaven.cc/search?q=dark+minimal&categories=111&purity=100&atleast=1920x1080&ratios=16x9&sorting=toplist) — excellent filtering; check individual image ownership before redistribution
+- [Wallhaven night landscapes](https://wallhaven.cc/search?q=night+landscape&categories=111&purity=100&atleast=1920x1080&ratios=16x9&sorting=toplist)
+- [sheepla/wallpapers](https://github.com/sheepla/wallpapers) — small CC0 minimal collection
+- [ambient-wallpaper-archive](https://github.com/devin-cybersec/ambient-wallpaper-archive) — curated dark landscape collection
+
+Save downloaded images under `~/Media/Pictures/Wallpapers`; they appear in `niri-wallpaper` automatically.
 
 ## Everyday commands
 
 ```bash
 niri-desktop-check      # validate files without changing the session
 niri-desktop-reload     # validate, then reload Niri/Waybar/Mako
-niri-wallpaper          # choose a wallpaper
-niri-theme              # list themes; pass a name to switch
 niri-session-menu       # lock, suspend, log out, reboot, or power off
 ```
 
@@ -60,6 +85,7 @@ niri-session-menu       # lock, suspend, log out, reboot, or power off
 - `Super+B` — browser
 - `Super+E` — file manager
 - `Super+W` — wallpaper selector
+- `Super+Shift+W` — curated wallpaper sources
 - `Super+Shift+E` — session menu
 - `Super+Alt+L` — lock
 - `Super+Alt+W` — validate and reload desktop config
@@ -71,7 +97,7 @@ Niri shows the complete list through `Super+K`.
 - Change bar contents in `config/waybar/config.jsonc` and `config/waybar/modules/`.
 - Change Niri behavior in one file under `config/niri/conf.d/`.
 - Put monitor/GPU overrides in ignored `config/niri/local.kdl`.
-- Add a coordinated theme as `themes/<name>/`, then run `niri-theme <name>`.
-- Put personal wallpapers in `~/Media/Pictures/Wallpapers`; they automatically appear in `niri-wallpaper`.
+- Change generated color mappings in `config/matugen/templates/`.
+- Add a complete static palette under `themes/<name>/`.
 
 Run `niri-desktop-check` before reloading after larger edits.

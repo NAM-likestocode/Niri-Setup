@@ -7,6 +7,7 @@ binds {
     Mod+B hotkey-overlay-title="Open Browser" { spawn "firefox"; }
     Mod+E hotkey-overlay-title="Open File Manager" { spawn "thunar"; }
     Mod+W hotkey-overlay-title="Choose Wallpaper" { spawn "niri-wallpaper"; }
+    Mod+Shift+W hotkey-overlay-title="Browse Wallpaper Sources" { spawn "niri-wallpaper" "sources"; }
     Mod+Shift+E hotkey-overlay-title="Open Session Menu" { spawn "niri-session-menu"; }
     Mod+Alt+L hotkey-overlay-title="Lock Screen" { spawn "swaylock" "-f"; }
 

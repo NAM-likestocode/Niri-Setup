@@ -15,4 +15,4 @@ if pgrep -x mako >/dev/null; then
     makoctl reload
 fi
 
-printf 'Desktop configuration reloaded. Kitty theme changes apply to new windows.\n'
+printf 'Desktop configuration reloaded. Existing Kitty windows can reload colors with Ctrl+Shift+F5.\n'

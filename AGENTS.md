@@ -8,7 +8,9 @@ This repository is the source of truth for the user's Niri desktop configuration
 - Prefer documented, stable features from Niri and each component over patches, copied installers, or internal APIs.
 - Do not replace this setup wholesale with someone else's dotfiles. Borrow ideas selectively and preserve the local structure.
 - Keep machine-specific output and GPU settings in `config/niri/local.kdl`; that file is intentionally ignored by Git.
-- Keep active paths under `~/.config` as symlinks into this repository. Do not edit generated caches or package-owned files.
+- Keep active paths under `~/.config` as symlinks into this repository. Do not edit package-owned files.
+- Treat `config/matugen/templates/` as the source for wallpaper-driven palettes. Never hand-edit ignored files under `themes/generated/`.
+- Keep `themes/current` and `themes/generated/` as ignored runtime state so changing wallpaper never dirties Git.
 - Preserve Kitty as the primary terminal and Alacritty as the fallback unless the user explicitly changes that choice.
 - Preserve `Mod+K` as the keybind guide unless the user explicitly changes it.
 - Add a new component in its own clearly named file or directory and document it in `README.md`.
@@ -19,10 +21,12 @@ This repository is the source of truth for the user's Niri desktop configuration
 
 - `config/niri/` — compositor configuration, split through supported KDL includes
 - `config/waybar/` — bar layout, modules, and CSS
-- `config/kitty/` — terminal behavior and theme include
+- `config/kitty/` — primary terminal behavior and theme include
+- `config/alacritty/` — fallback terminal behavior and theme include
+- `config/matugen/` — wallpaper palette generation and component templates
 - `config/fuzzel/` — launcher behavior; colors come from the active theme
 - `config/mako/` — notification behavior; colors come from the active theme
 - `config/swaylock/` — lock-screen config linked from the active theme
-- `themes/` — coordinated component palettes; `current` selects one
+- `themes/` — tracked static palettes plus ignored `current`/`generated` runtime state
 - `wallpapers/` — tracked defaults; personal wallpapers may live in `~/Media/Pictures/Wallpapers`
 - `bin/` — small user-facing management commands

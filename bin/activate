@@ -7,6 +7,11 @@ STATE_HOME=${XDG_STATE_HOME:-$HOME/.local/state}
 STAMP=$(date +%Y%m%d-%H%M%S)
 BACKUP=$STATE_HOME/niri-desktop/backups/$STAMP
 
+# `themes/current` is runtime state and is intentionally not tracked.
+if [[ ! -L "$ROOT/themes/current" || ! -e "$ROOT/themes/current" ]]; then
+    ln -sfn midnight "$ROOT/themes/current"
+fi
+
 "$ROOT/bin/niri-desktop-check"
 mkdir -p "$CONFIG_HOME" "$HOME/.local/bin" "$HOME/Media/Pictures/Screenshots" "$HOME/Media/Pictures/Wallpapers"
 
@@ -23,10 +28,10 @@ link_with_backup() {
     printf 'Linked %s -> %s\n' "$target" "$source"
 }
 
-for name in niri waybar kitty fuzzel mako swaylock; do
+for name in niri waybar kitty alacritty fuzzel mako swaylock matugen; do
     link_with_backup "$ROOT/config/$name" "$CONFIG_HOME/$name" "config/$name"
 done
-for name in niri-desktop-check niri-desktop-reload niri-wallpaper niri-session-menu niri-theme; do
+for name in niri-desktop-check niri-desktop-reload niri-wallpaper niri-session-menu niri-theme niri-auto-theme; do
     link_with_backup "$ROOT/bin/$name" "$HOME/.local/bin/$name" "bin/$name"
 done
 

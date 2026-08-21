@@ -1,0 +1,26 @@
+// Motion stays stable while wallpaper-derived colors change independently.
+animations {
+    workspace-switch {
+        spring damping-ratio=0.92 stiffness=850 epsilon=0.0001
+    }
+    window-open {
+        duration-ms 180
+        curve "ease-out-quad"
+    }
+    window-close {
+        duration-ms 160
+        curve "ease-out-cubic"
+    }
+    horizontal-view-movement {
+        spring damping-ratio=0.9 stiffness=800 epsilon=0.0001
+    }
+    window-movement {
+        spring damping-ratio=0.9 stiffness=750 epsilon=0.0001
+    }
+    window-resize {
+        spring damping-ratio=1.0 stiffness=900 epsilon=0.0001
+    }
+    overview-open-close {
+        spring damping-ratio=0.9 stiffness=800 epsilon=0.0001
+    }
+}

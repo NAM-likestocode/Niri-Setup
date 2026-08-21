@@ -1,4 +1,6 @@
 config/niri/local.kdl
+themes/current
+themes/generated/
 *.log
 .cache/
 __pycache__/
