@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "image": "/path/to/wallpaper.png",
+  "colors": {
+    "base": "#000000",
+    "surface": "#111111",
+    "surface_high": "#222222",
+    "outline": "#555555",
+    "text": "#eeeeee",
+    "muted": "#999999",
+    "primary": "#88aaff",
+    "secondary": "#ffaa88",
+    "tertiary": "#aacc88",
+    "error": "#ffb4ab"
+  },
+  "ansi": ["16 hexadecimal colors"],
+  "swatches": [
+    {"hex": "#112233", "weight": 0.4, "saturation": 0.5, "lightness": 0.13}
+  ],
+  "selected_swatches": ["#112233", "#884422", "#556633"]
+}

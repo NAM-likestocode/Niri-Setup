@@ -9,7 +9,7 @@ This repository is the source of truth for the user's Niri desktop configuration
 - Do not replace this setup wholesale with someone else's dotfiles. Borrow ideas selectively and preserve the local structure.
 - Keep machine-specific output and GPU settings in `config/niri/local.kdl`; that file is intentionally ignored by Git.
 - Keep active paths under `~/.config` as symlinks into this repository. Do not edit package-owned files.
-- Treat `config/matugen/templates/` as the source for wallpaper-driven palettes. Never hand-edit ignored files under `themes/generated/`.
+- Treat `config/theme/templates/` as the source for component color mappings. The reusable extractor lives at `~/Projects/desktop-tools/wallpaper-palette`; preserve its schema-versioned JSON interface. Never hand-edit ignored files under `themes/generated/`.
 - Keep `themes/current` and `themes/generated/` as ignored runtime state so changing wallpaper never dirties Git.
 - Preserve Kitty as the primary terminal and Alacritty as the fallback unless the user explicitly changes that choice.
 - Preserve `Mod+K` as the keybind guide unless the user explicitly changes it.
@@ -23,7 +23,7 @@ This repository is the source of truth for the user's Niri desktop configuration
 - `config/waybar/` — bar layout, modules, and CSS
 - `config/kitty/` — primary terminal behavior and theme include
 - `config/alacritty/` — fallback terminal behavior and theme include
-- `config/matugen/` — wallpaper palette generation and component templates
+- `config/theme/` — palette renderer configuration and component templates
 - `config/fuzzel/` — launcher behavior; colors come from the active theme
 - `config/mako/` — notification behavior; colors come from the active theme
 - `config/swaylock/` — lock-screen config linked from the active theme

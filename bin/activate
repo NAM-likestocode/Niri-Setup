@@ -28,7 +28,7 @@ link_with_backup() {
     printf 'Linked %s -> %s\n' "$target" "$source"
 }
 
-for name in niri waybar kitty alacritty fuzzel mako swaylock matugen; do
+for name in niri waybar kitty alacritty fuzzel mako swaylock; do
     link_with_backup "$ROOT/config/$name" "$CONFIG_HOME/$name" "config/$name"
 done
 for name in niri-desktop-check niri-desktop-reload niri-wallpaper niri-session-menu niri-theme niri-auto-theme; do

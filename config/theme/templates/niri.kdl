@@ -1,0 +1,22 @@
+// Generated from the complete wallpaper palette. Do not edit this output.
+layout {
+    focus-ring {
+        active-gradient from="$primary" to="$secondary" angle=135
+        inactive-color "$outline"
+    }
+
+    shadow {
+        color "#00000088"
+    }
+
+    insert-hint {
+        color "${tertiary}88"
+    }
+}
+
+overview {
+    backdrop-color "$base"
+    workspace-shadow {
+        off
+    }
+}

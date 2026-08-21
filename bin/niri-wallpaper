@@ -28,7 +28,7 @@ set_wallpaper() {
     awww img "$image" --resize crop --transition-type any --transition-duration 0.8 --transition-fps 60
     printf '%s\n' "$image" > "$STATE_FILE"
 
-    if command -v matugen >/dev/null; then
+    if command -v wallpaper-palette >/dev/null; then
         if ! NIRI_THEME_NOTIFY=$notify_theme "$ROOT/bin/niri-auto-theme" "$image"; then
             printf 'Wallpaper changed, but automatic theming failed; the previous palette remains active.\n' >&2
         fi

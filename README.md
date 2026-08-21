@@ -11,7 +11,7 @@ An original, modular Arch Linux desktop inspired by the clean Saatvik Niri setup
 - **Launcher:** Fuzzel
 - **Notifications:** Mako
 - **Wallpaper:** awww
-- **Wallpaper palette:** Matugen
+- **Wallpaper palette:** `wallpaper-palette` (local reusable tool)
 - **Lock screen:** swaylock
 
 All pieces are independent. Updating or replacing one component should not require rewriting the rest.
@@ -31,7 +31,7 @@ config/
 ├── fuzzel/                 # launcher behavior
 ├── mako/                   # notification behavior
 ├── swaylock/               # lock-screen theme link
-└── matugen/                # wallpaper palette config and source templates
+└── theme/                  # palette-to-component templates and renderer config
 themes/
 ├── current                 # runtime selector; ignored by Git
 ├── generated/              # current wallpaper palette; ignored by Git
@@ -44,7 +44,9 @@ The active component directories under `~/.config` are symlinks into this reposi
 
 ## Wallpaper-driven themes
 
-Choosing a wallpaper automatically generates a coordinated **dark** palette for Niri, Waybar, Kitty, Alacritty, Fuzzel, Mako, and swaylock. Generated output stays ignored so ordinary wallpaper changes never dirty Git.
+Choosing a wallpaper extracts several weighted colors from the complete image and generates a coordinated **dark** palette for Niri, Waybar, Kitty, Alacritty, Fuzzel, Mako, and swaylock. Generated output stays ignored so ordinary wallpaper changes never dirty Git.
+
+The reusable extractor lives in its own repository at `~/Projects/desktop-tools/wallpaper-palette` and is exposed through `~/.local/bin/wallpaper-palette`.
 
 ```bash
 niri-wallpaper                  # choose a local wallpaper and apply its palette
@@ -55,7 +57,7 @@ niri-theme auto                 # regenerate from the current wallpaper
 niri-theme midnight             # temporarily use the static fallback
 ```
 
-Existing Kitty windows reload their config with `Ctrl+Shift+F5`; new Kitty windows use the palette automatically. Other managed components reload automatically.
+All managed components, including existing Kitty windows, reload automatically.
 
 ## Good wallpaper sources
 
@@ -97,7 +99,7 @@ Niri shows the complete list through `Super+K`.
 - Change bar contents in `config/waybar/config.jsonc` and `config/waybar/modules/`.
 - Change Niri behavior in one file under `config/niri/conf.d/`.
 - Put monitor/GPU overrides in ignored `config/niri/local.kdl`.
-- Change generated color mappings in `config/matugen/templates/`.
+- Change generated color mappings in `config/theme/templates/`.
 - Add a complete static palette under `themes/<name>/`.
 
 Run `niri-desktop-check` before reloading after larger edits.

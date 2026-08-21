@@ -1,4 +1,5 @@
 config/niri/local.kdl
+config/matugen
 themes/current
 themes/generated/
 *.log
