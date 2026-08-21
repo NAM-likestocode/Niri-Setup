@@ -1,8 +1,8 @@
 {
   "custom/launcher": {
-    "format": "󰣇",
+    "format": "APP",
     "tooltip": true,
-    "tooltip-format": "Applications · Super+D\nLeft click: launcher\nRight click: terminal",
+    "tooltip-format": "Applications · Super+D\nLeft click: open launcher\nRight click: open Kitty",
     "on-click": "fuzzel",
     "on-click-right": "kitty"
   },
@@ -13,24 +13,20 @@
     "tooltip-format": "<tt><small>{calendar}</small></tt>"
   },
   "niri/workspaces": {
-    "format": "{icon}",
-    "format-icons": {
-      "default": "󰄰",
-      "active": "󰄯",
-      "urgent": "󰀦"
-    },
+    "format": "{value}",
+    "sort-by-number": true,
     "on-click": "activate"
   },
   "custom/help": {
-    "format": "󰋖",
+    "format": "KEY",
     "tooltip": true,
     "tooltip-format": "Keybind guide · Super+K",
     "on-click": "niri msg action show-hotkey-overlay"
   },
   "custom/session": {
-    "format": "󰐥",
+    "format": "PWR",
     "tooltip": true,
-    "tooltip-format": "Session menu · Super+Shift+E",
+    "tooltip-format": "Session menu · Super+Shift+E\nLock, suspend, log out, reboot, or power off",
     "on-click": "niri-session-menu"
   }
 }

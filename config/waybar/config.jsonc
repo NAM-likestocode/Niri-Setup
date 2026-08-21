@@ -2,12 +2,12 @@
   "name": "niri-main",
   "layer": "top",
   "position": "left",
-  "width": 50,
-  "margin-top": 8,
-  "margin-bottom": 8,
-  "margin-left": 8,
+  "width": 64,
+  "margin-top": 10,
+  "margin-bottom": 10,
+  "margin-left": 10,
   "margin-right": 0,
-  "spacing": 4,
+  "spacing": 5,
   "reload_style_on_change": true,
   "on-sigusr1": "toggle",
   "on-sigusr2": "reload",
@@ -21,12 +21,10 @@
     "clock",
     "niri/workspaces"
   ],
-  "modules-center": [
-    "mpris"
-  ],
   "modules-right": [
     "privacy",
-    "tray",
+    "mpris",
+    "group/tray",
     "network",
     "bluetooth",
     "pulseaudio#microphone",

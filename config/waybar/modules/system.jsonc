@@ -1,45 +1,61 @@
 {
+  "group/tray": {
+    "orientation": "vertical",
+    "drawer": {
+      "transition-duration": 180,
+      "children-class": "tray-items"
+    },
+    "modules": [
+      "custom/tray-toggle",
+      "tray"
+    ]
+  },
+  "custom/tray-toggle": {
+    "format": "TRAY",
+    "tooltip": true,
+    "tooltip-format": "Background apps · hover to expand"
+  },
   "tray": {
-    "icon-size": 17,
-    "spacing": 8,
+    "icon-size": 16,
+    "spacing": 7,
     "show-passive-items": false
   },
   "network": {
     "interval": 5,
-    "format-wifi": "{icon}",
-    "format-ethernet": "󰈀",
-    "format-disconnected": "󰤭",
-    "format-icons": ["󰤯", "󰤟", "󰤢", "󰤥", "󰤨"],
-    "tooltip-format-wifi": "{essid}\nSignal: {signalStrength}%\n{ipaddr}",
-    "tooltip-format-ethernet": "{ifname}\n{ipaddr}",
-    "tooltip-format-disconnected": "Network disconnected",
+    "format-wifi": "NET\n{signalStrength}%",
+    "format-ethernet": "LAN\nON",
+    "format-disconnected": "NET\nOFF",
+    "format-disabled": "NET\nOFF",
+    "tooltip-format-wifi": "{essid}\nSignal: {signalStrength}%\nAddress: {ipaddr}\n\nLeft click: network settings",
+    "tooltip-format-ethernet": "{ifname}\nAddress: {ipaddr}\n\nLeft click: network settings",
+    "tooltip-format-disconnected": "Network disconnected\n\nLeft click: network settings",
     "on-click": "nm-connection-editor"
   },
   "bluetooth": {
     "interval": 5,
-    "format": "󰂯",
-    "format-disabled": "󰂲",
-    "format-off": "󰂲",
-    "format-connected": "󰂱",
-    "tooltip-format": "Bluetooth: {status}",
-    "tooltip-format-connected": "{device_enumerate}",
+    "format": "",
+    "format-disabled": "",
+    "format-off": "",
+    "format-no-controller": "",
+    "format-connected": "BT\n{num_connections}",
+    "format-connected-battery": "BT\n{device_battery_percentage}%",
+    "tooltip-format-connected": "{num_connections} Bluetooth connection(s)\n\n{device_enumerate}\n\nLeft click: Bluetooth settings",
     "tooltip-format-enumerate-connected": "{device_alias}",
     "tooltip-format-enumerate-connected-battery": "{device_alias}: {device_battery_percentage}%",
     "on-click": "blueman-manager"
   },
   "pulseaudio#microphone": {
     "format": "{format_source}",
-    "format-source": "󰍬",
-    "format-source-muted": "󰍭",
-    "tooltip-format": "Microphone: {source_volume}%",
+    "format-source": "MIC\n{volume}%",
+    "format-source-muted": "MIC\nOFF",
+    "tooltip-format": "Microphone level: {source_volume}%\n\nLeft click: mute/unmute\nRight click: input settings",
     "on-click": "wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle",
     "on-click-right": "pavucontrol -t 4"
   },
   "pulseaudio": {
-    "format": "{icon}",
-    "format-muted": "󰝟",
-    "format-icons": ["󰕿", "󰖀", "󰕾"],
-    "tooltip-format": "Volume: {volume}%\n{desc}",
+    "format": "VOL\n{volume}%",
+    "format-muted": "VOL\nOFF",
+    "tooltip-format": "Output level: {volume}%\n{desc}\n\nScroll: adjust volume\nLeft click: mute/unmute\nRight click: output settings",
     "on-click": "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle",
     "on-click-right": "pavucontrol -t 3",
     "on-scroll-up": "wpctl set-volume @DEFAULT_AUDIO_SINK@ 0.03+ -l 1.0",
@@ -47,9 +63,8 @@
   },
   "backlight": {
     "device": "intel_backlight",
-    "format": "{icon}",
-    "format-icons": ["󰃞", "󰃟", "󰃠"],
-    "tooltip-format": "Brightness: {percent}%",
+    "format": "BRI\n{percent}%",
+    "tooltip-format": "Brightness: {percent}%\n\nScroll to adjust",
     "on-scroll-up": "brightnessctl --class=backlight set +5%",
     "on-scroll-down": "brightnessctl --class=backlight set 5%-"
   },
@@ -60,10 +75,9 @@
       "warning": 30,
       "critical": 15
     },
-    "format": "{icon}",
-    "format-charging": "󰂄",
-    "format-plugged": "󰚥",
-    "format-icons": ["󰁺", "󰁻", "󰁼", "󰁽", "󰁾", "󰁿", "󰂀", "󰂁", "󰂂", "󰁹"],
-    "tooltip-format": "Battery: {capacity}%\n{timeTo}"
+    "format": "BAT\n{capacity}%",
+    "format-charging": "CHG\n{capacity}%",
+    "format-plugged": "AC\n{capacity}%",
+    "tooltip-format": "Battery: {capacity}%\nEstimate: {time}\nHealth: {health}%"
   }
 }
