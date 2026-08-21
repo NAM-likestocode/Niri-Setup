@@ -1,9 +1,10 @@
 {
   "group/tray": {
-    "orientation": "vertical",
+    "orientation": "inherit",
     "drawer": {
-      "transition-duration": 180,
-      "children-class": "tray-items"
+      "transition-duration": 220,
+      "children-class": "tray-items",
+      "transition-left-to-right": false
     },
     "modules": [
       "custom/tray-toggle",
@@ -11,24 +12,26 @@
     ]
   },
   "custom/tray-toggle": {
-    "format": "TRAY",
+    "format": "󰅃",
     "tooltip": true,
     "tooltip-format": "Background apps · hover to expand"
   },
   "tray": {
     "icon-size": 16,
-    "spacing": 7,
+    "spacing": 12,
+    "reverse-direction": true,
     "show-passive-items": false
   },
   "network": {
     "interval": 5,
-    "format-wifi": "NET\n{signalStrength}%",
-    "format-ethernet": "LAN\nON",
-    "format-disconnected": "NET\nOFF",
-    "format-disabled": "NET\nOFF",
-    "tooltip-format-wifi": "{essid}\nSignal: {signalStrength}%\nAddress: {ipaddr}\n\nLeft click: network settings",
-    "tooltip-format-ethernet": "{ifname}\nAddress: {ipaddr}\n\nLeft click: network settings",
-    "tooltip-format-disconnected": "Network disconnected\n\nLeft click: network settings",
+    "format-wifi": "{icon}",
+    "format-ethernet": "󰈀",
+    "format-disconnected": "󰤩",
+    "format-disabled": "󰤭",
+    "format-icons": ["󰤯", "󰤟", "󰤢", "󰤥", "󰤨"],
+    "tooltip-format-wifi": "{essid}\nSignal: {signalStrength}%\nAddress: {ipaddr}\n\nClick: network settings",
+    "tooltip-format-ethernet": "{ifname}\nAddress: {ipaddr}\n\nClick: network settings",
+    "tooltip-format-disconnected": "Network disconnected\n\nClick: network settings",
     "on-click": "nm-connection-editor"
   },
   "bluetooth": {
@@ -37,36 +40,73 @@
     "format-disabled": "",
     "format-off": "",
     "format-no-controller": "",
-    "format-connected": "BT\n{num_connections}",
-    "format-connected-battery": "BT\n{device_battery_percentage}%",
-    "tooltip-format-connected": "{num_connections} Bluetooth connection(s)\n\n{device_enumerate}\n\nLeft click: Bluetooth settings",
+    "format-connected": "󰂱",
+    "format-connected-battery": "󰂱",
+    "tooltip-format-connected": "{num_connections} Bluetooth connection(s)\n\n{device_enumerate}\n\nClick: Bluetooth settings",
     "tooltip-format-enumerate-connected": "{device_alias}",
     "tooltip-format-enumerate-connected-battery": "{device_alias}: {device_battery_percentage}%",
     "on-click": "blueman-manager"
   },
   "pulseaudio#microphone": {
     "format": "{format_source}",
-    "format-source": "MIC\n{volume}%",
-    "format-source-muted": "MIC\nOFF",
-    "tooltip-format": "Microphone level: {source_volume}%\n\nLeft click: mute/unmute\nRight click: input settings",
+    "format-source": "󰍬",
+    "format-source-muted": "󰍭",
+    "tooltip-format": "Microphone: {source_volume}%\n\nLeft click: mute/unmute\nRight click: input settings",
     "on-click": "wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle",
     "on-click-right": "pavucontrol -t 4"
   },
+  "group/audio": {
+    "orientation": "inherit",
+    "drawer": {
+      "transition-duration": 220,
+      "children-class": "audio-slider",
+      "transition-left-to-right": false
+    },
+    "modules": [
+      "pulseaudio",
+      "pulseaudio/slider"
+    ]
+  },
   "pulseaudio": {
-    "format": "VOL\n{volume}%",
-    "format-muted": "VOL\nOFF",
-    "tooltip-format": "Output level: {volume}%\n{desc}\n\nScroll: adjust volume\nLeft click: mute/unmute\nRight click: output settings",
+    "format": "{icon}",
+    "format-muted": "󰝟",
+    "format-icons": ["󰕿", "󰖀", "󰕾"],
+    "tooltip-format": "Volume: {volume}%\n{desc}\n\nScroll: adjust\nLeft click: mute/unmute\nRight click: output settings",
     "on-click": "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle",
     "on-click-right": "pavucontrol -t 3",
     "on-scroll-up": "wpctl set-volume @DEFAULT_AUDIO_SINK@ 0.03+ -l 1.0",
     "on-scroll-down": "wpctl set-volume @DEFAULT_AUDIO_SINK@ 0.03-"
   },
+  "pulseaudio/slider": {
+    "min": 0,
+    "max": 100,
+    "orientation": "vertical"
+  },
+  "group/brightness": {
+    "orientation": "inherit",
+    "drawer": {
+      "transition-duration": 220,
+      "children-class": "brightness-slider",
+      "transition-left-to-right": false
+    },
+    "modules": [
+      "backlight",
+      "backlight/slider"
+    ]
+  },
   "backlight": {
     "device": "intel_backlight",
-    "format": "BRI\n{percent}%",
+    "format": "{icon}",
+    "format-icons": ["󰃚", "󰃛", "󰃜", "󰃝", "󰃞", "󰃟", "󰃠"],
     "tooltip-format": "Brightness: {percent}%\n\nScroll to adjust",
     "on-scroll-up": "brightnessctl --class=backlight set +5%",
     "on-scroll-down": "brightnessctl --class=backlight set 5%-"
+  },
+  "backlight/slider": {
+    "min": 0,
+    "max": 100,
+    "orientation": "vertical",
+    "device": "intel_backlight"
   },
   "battery": {
     "bat": "BAT1",
@@ -75,9 +115,10 @@
       "warning": 30,
       "critical": 15
     },
-    "format": "BAT\n{capacity}%",
-    "format-charging": "CHG\n{capacity}%",
-    "format-plugged": "AC\n{capacity}%",
+    "format": "{icon}",
+    "format-charging": "󰂄",
+    "format-plugged": "󰚥",
+    "format-icons": ["󰁺", "󰁻", "󰁼", "󰁽", "󰁾", "󰁿", "󰂀", "󰂁", "󰂂", "󰁹"],
     "tooltip-format": "Battery: {capacity}%\nEstimate: {time}\nHealth: {health}%"
   }
 }

@@ -5,22 +5,22 @@
   border-radius: 0;
   min-height: 0;
   font-family: "JetBrainsMono Nerd Font Mono";
-  font-size: 10px;
-  font-weight: 600;
+  font-size: 16px;
+  font-weight: 500;
   box-shadow: none;
 }
 
 window#waybar {
-  background: transparent;
+  background: alpha(@surface, 0.94);
   color: @text;
+  border-right: 1px solid alpha(@outline, 0.55);
 }
 
 .modules-left,
+.modules-center,
 .modules-right {
-  background: alpha(@surface, 0.96);
-  border: 1px solid alpha(@outline, 0.78);
-  border-radius: 17px;
-  padding: 6px 5px;
+  background: transparent;
+  padding: 0;
 }
 
 button,
@@ -37,13 +37,17 @@ button,
 #battery,
 #custom-help,
 #custom-session {
+  min-width: 40px;
+  min-height: 34px;
+  margin: 0;
+  padding: 3px 0;
   color: @text;
   background: transparent;
-  border: 1px solid transparent;
-  border-radius: 11px;
-  transition: all 120ms ease;
+  border: none;
+  transition: color 120ms ease, background-color 120ms ease;
 }
 
+button:hover,
 #custom-launcher:hover,
 #clock:hover,
 #mpris:hover,
@@ -57,126 +61,76 @@ button,
 #battery:hover,
 #custom-help:hover,
 #custom-session:hover {
-  color: @text;
-  background: @surface_high;
-  border-color: alpha(@outline, 0.8);
-}
-
-/* One fixed visual language: compact label above a live value. */
-#network,
-#bluetooth,
-#pulseaudio,
-#backlight,
-#battery {
-  min-width: 44px;
-  min-height: 38px;
-  margin: 2px 0;
-  padding: 2px 1px;
-  color: @text;
-  background: alpha(@surface_high, 0.62);
-  border-color: alpha(@outline, 0.46);
-  font-size: 9px;
+  color: @cyan;
+  background: alpha(@surface_high, 0.82);
 }
 
 #custom-launcher {
-  min-width: 44px;
-  min-height: 38px;
-  margin-bottom: 5px;
-  color: @base;
-  background: @blue;
-  border-color: @blue;
-  font-size: 11px;
-  font-weight: 800;
-}
-
-#custom-launcher:hover {
-  color: @base;
-  background: @cyan;
-  border-color: @cyan;
+  min-height: 42px;
+  color: @blue;
+  font-size: 19px;
 }
 
 #clock {
-  min-width: 44px;
-  min-height: 49px;
-  margin-bottom: 5px;
-  color: @text;
+  min-height: 50px;
+  color: @blue;
   font-size: 13px;
-  font-weight: 800;
+  font-weight: 700;
 }
 
 #workspaces {
-  margin: 0;
+  margin: 4px 0;
 }
 
 #workspaces button {
-  min-width: 44px;
-  min-height: 28px;
-  margin: 2px 0;
+  min-width: 40px;
+  min-height: 25px;
+  margin: 0;
   padding: 0;
   color: @muted;
   background: transparent;
-  border: 1px solid transparent;
-  border-radius: 9px;
-  font-size: 10px;
+  font-size: 14px;
 }
 
 #workspaces button:hover {
   color: @text;
-  background: @surface_high;
-  border-color: alpha(@outline, 0.8);
+  background: alpha(@surface_high, 0.82);
 }
 
 #workspaces button.active {
-  color: @base;
-  background: @blue;
-  border-color: @blue;
-  font-weight: 800;
+  color: @green;
+  background: transparent;
 }
 
 #workspaces button.urgent {
-  color: @base;
-  background: @red;
-  border-color: @red;
+  color: @red;
 }
 
 #mpris {
-  min-width: 44px;
-  min-height: 36px;
   color: @mauve;
-  font-family: "Noto Sans Symbols 2";
-  font-size: 15px;
 }
 
 #privacy {
-  min-width: 44px;
-  min-height: 32px;
   color: @yellow;
-  background: alpha(@yellow, 0.12);
-  border-color: alpha(@yellow, 0.45);
 }
 
 #custom-tray-toggle {
-  min-width: 44px;
-  min-height: 26px;
-  margin: 2px 0;
   color: @muted;
-  font-size: 8px;
-  letter-spacing: 1px;
 }
 
 #tray {
-  min-width: 40px;
-  margin: 2px 0 4px 0;
-  padding: 6px 2px;
-  background: alpha(@surface_high, 0.72);
-  border-color: alpha(@outline, 0.5);
+  padding: 7px 0;
+  background: alpha(@surface_high, 0.70);
 }
 
 #tray > .passive {
   -gtk-icon-effect: dim;
 }
 
-#network.wifi,
+#network.wifi {
+  color: @green;
+}
+
 #network.ethernet,
 #bluetooth.connected {
   color: @cyan;
@@ -187,12 +141,10 @@ button,
 #pulseaudio.muted,
 #pulseaudio.microphone.source-muted {
   color: @red;
-  border-color: alpha(@red, 0.55);
-  background: alpha(@red, 0.10);
 }
 
 #pulseaudio.microphone {
-  color: @green;
+  color: @text;
 }
 
 #battery.charging,
@@ -202,29 +154,54 @@ button,
 
 #battery.warning {
   color: @yellow;
-  border-color: alpha(@yellow, 0.55);
 }
 
 #battery.critical {
   color: @red;
-  border-color: alpha(@red, 0.7);
-  background: alpha(@red, 0.12);
-}
-
-#custom-help,
-#custom-session {
-  min-width: 44px;
-  min-height: 29px;
-  margin-top: 2px;
-  font-size: 9px;
 }
 
 #custom-help {
-  color: @blue;
+  color: @muted;
 }
 
 #custom-session {
   color: @red;
+  padding-bottom: 7px;
+}
+
+#pulseaudio-slider,
+#backlight-slider {
+  min-height: 92px;
+  min-width: 40px;
+  padding: 6px 0;
+}
+
+#pulseaudio-slider slider,
+#backlight-slider slider {
+  min-width: 0;
+  min-height: 0;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+}
+
+#pulseaudio-slider trough,
+#backlight-slider trough {
+  min-width: 5px;
+  border-radius: 3px;
+  background: @outline;
+}
+
+#pulseaudio-slider highlight {
+  min-width: 5px;
+  border-radius: 3px;
+  background: @blue;
+}
+
+#backlight-slider highlight {
+  min-width: 5px;
+  border-radius: 3px;
+  background: @yellow;
 }
 
 menu,
@@ -232,11 +209,12 @@ tooltip {
   background: @surface;
   color: @text;
   border: 1px solid @outline;
-  border-radius: 11px;
+  border-radius: 8px;
 }
 
 tooltip label {
   color: @text;
-  padding: 7px;
+  padding: 6px;
+  font-family: "JetBrainsMono Nerd Font";
   font-size: 10px;
 }

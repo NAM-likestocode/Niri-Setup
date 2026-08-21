@@ -1,18 +1,17 @@
 {
   "mpris": {
-    "format": "▶",
-    "format-paused": "Ⅱ",
+    "format": "󰐎",
+    "format-paused": "󰏤",
     "tooltip-format": "{artist}\n{title}\n\nLeft click: play/pause\nMiddle click: previous\nRight click: next",
     "on-click": "playerctl play-pause",
     "on-click-right": "playerctl next",
     "on-click-middle": "playerctl previous"
   },
   "privacy": {
-    "icon-size": 16,
+    "icon-size": 14,
     "transition-duration": 200,
     "modules": [
-      { "type": "screenshare", "tooltip": true },
-      { "type": "audio-in", "tooltip": true }
+      { "type": "screenshare", "tooltip": true }
     ]
   }
 }
