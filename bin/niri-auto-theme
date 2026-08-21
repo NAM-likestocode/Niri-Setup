@@ -24,11 +24,39 @@ mkdir -p "$GENERATED_DIR" "$STATE_DIR"
 
 old_target=$(readlink "$CURRENT_LINK" 2>/dev/null || printf 'midnight')
 
+# Matugen exposes up to five candidate colors. Candidate zero is usually the
+# largest region (often sky or shadow), so score every candidate for both
+# saturation and usable lightness and choose the strongest practical accent.
+mapfile -t source_candidates < <(
+    matugen image "$IMAGE" --config "$CONFIG" --show-source-colors --dry-run 2>/dev/null |
+        grep -E '^#[[:xdigit:]]{6}$'
+)
+source_index=0
+if ((${#source_candidates[@]} > 1)); then
+    source_index=$(python3 - "${source_candidates[@]}" <<'PY'
+import colorsys
+import math
+import sys
+
+scores = []
+for index, value in enumerate(sys.argv[1:]):
+    red, green, blue = (int(value[offset:offset + 2], 16) / 255 for offset in (1, 3, 5))
+    _hue, lightness, saturation = colorsys.rgb_to_hls(red, green, blue)
+    usable_lightness = max(0.0, 1.0 - abs(lightness - 0.5) * 2.0)
+    score = saturation * math.sqrt(usable_lightness)
+    scores.append((score, -index, index))
+print(max(scores)[2])
+PY
+    )
+fi
+selected_source=${source_candidates[$source_index]:-automatic}
+
 matugen image "$IMAGE" \
     --config "$CONFIG" \
     --mode dark \
     --type scheme-fidelity \
     --contrast 0.15 \
+    --source-color-index "$source_index" \
     --quiet
 
 for file in niri.kdl waybar.css kitty.conf alacritty.toml fuzzel.ini mako.conf swaylock.conf palette.json; do
@@ -58,9 +86,12 @@ fi
 
 printf 'auto\n' > "$STATE_DIR/theme-mode"
 printf '%s\n' "$IMAGE" > "$STATE_DIR/theme-wallpaper"
+printf '%s %s\n' "$source_index" "$selected_source" > "$STATE_DIR/theme-source"
 touch "$ROOT/config/niri/config.kdl"
 pgrep -x waybar >/dev/null && pkill -USR2 -x waybar || true
 pgrep -x mako >/dev/null && makoctl reload || true
+# Kitty documents SIGUSR1 as a configuration reload signal.
+pgrep -x kitty >/dev/null && pkill -USR1 -x kitty || true
 gsettings set org.gnome.desktop.interface color-scheme prefer-dark >/dev/null 2>&1 || true
 
 if [[ ${NIRI_THEME_NOTIFY:-1} == 1 ]] && command -v notify-send >/dev/null; then
@@ -69,4 +100,5 @@ if [[ ${NIRI_THEME_NOTIFY:-1} == 1 ]] && command -v notify-send >/dev/null; then
 fi
 
 printf 'Generated dark theme from %s\n' "$IMAGE"
-printf 'Existing Kitty windows can reload with Ctrl+Shift+F5; new windows use it automatically.\n'
+printf 'Selected accent candidate %s: %s\n' "$source_index" "$selected_source"
+printf 'Running Waybar, Mako, Kitty, Alacritty, and Niri components were refreshed.\n'

@@ -2,7 +2,8 @@
 version_check = false
 fallback_color = "#7aa2f7"
 prefer = "saturation"
-caching = true
+# Re-evaluate candidates for every wallpaper; cached choices ignore source-index changes.
+caching = false
 contrast = 0.15
 
 # awww owns wallpaper transitions; Matugen only generates the coordinated theme.
