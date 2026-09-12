@@ -58,11 +58,3 @@ layer-rule {
     }
 }
 
-// The left rail has a transparent background with floating islands; blurring
-// its full rectangle would draw a hazy column down the screen edge.
-layer-rule {
-    match namespace="^noctalia-bar-default$"
-    background-effect {
-        blur false
-    }
-}

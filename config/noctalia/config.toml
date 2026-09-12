@@ -28,56 +28,45 @@ transparency_mode = "soft"
 [bar]
 order = ["default", "top"]
 
-# Left rail: the bar itself is invisible; each group of widgets floats as its
-# own island. Icons only; hover for details. Privacy indicators appear only
+# Main bar: floating vertical rail on the left. Icons only; hover for details.
+# Status and actions are grouped into pills; privacy indicators appear only
 # while something is capturing.
 [bar.default]
 position = "left"
 thickness = 48
 margin_edge = 8
 margin_ends = 8
-background_opacity = 0.0
-shadow = false
-padding = 0
-widget_spacing = 10
+radius = 16
+concave_edge_corners = false
+background_opacity = 0.82
+shadow = true
+padding = 10
+widget_spacing = 8
 capsule_fill = "surface_variant"
-capsule_opacity = 0.92
-start = ["group:top"]
-center = ["group:workspaces"]
+capsule_opacity = 0.9
+start = ["launcher", "clock"]
+center = ["workspaces", "privacy"]
 end = ["group:status", "group:actions"]
 
 [[bar.default.capsule_group]]
-id = "top"
-members = ["launcher", "clock"]
-padding = 8
-widget_spacing = 10
-opacity = 0.92
-
-[[bar.default.capsule_group]]
-id = "workspaces"
-members = ["workspaces", "privacy"]
-padding = 8
-widget_spacing = 10
-opacity = 0.92
-
-[[bar.default.capsule_group]]
 id = "status"
-members = ["network", "bluetooth", "volume", "brightness", "battery"]
+members = ["tray", "network", "bluetooth", "volume", "brightness", "battery"]
 padding = 8
 widget_spacing = 12
-opacity = 0.92
+opacity = 0.9
 
 [[bar.default.capsule_group]]
 id = "actions"
 members = ["notifications", "control-center", "session"]
 padding = 8
 widget_spacing = 12
-opacity = 0.92
+opacity = 0.9
 
-# Top drop-down: hidden until the pointer touches the top screen edge, then
-# slides down as a centred island with date/time, media, system load, and
-# tools. Media stays here rather than on the rail because Firefox keeps an
-# idle player registered whenever it is open.
+# Dashboard strip, modelled on Caelestia's hover dashboard: hidden until the
+# pointer touches the top screen edge, then slides down as a centred island.
+# Left: now playing. Centre: one-click toggles. Right: performance and tools.
+# Media lives here rather than on the rail because Firefox keeps an idle
+# player registered whenever it is open.
 [bar.top]
 position = "top"
 auto_hide = true
@@ -85,7 +74,7 @@ show_on_workspace_switch = false
 reserve_space = false
 thickness = 52
 margin_edge = 8
-margin_ends = 320
+margin_ends = 200
 radius = 18
 concave_edge_corners = false
 background_opacity = 0.9
@@ -94,66 +83,119 @@ padding = 14
 widget_spacing = 10
 capsule_fill = "surface_variant"
 capsule_opacity = 0.9
-start = ["group:time"]
-center = ["media"]
+start = ["group:media"]
+center = ["group:toggles"]
 end = ["group:system", "group:tools"]
 
 [[bar.top.capsule_group]]
-id = "time"
-members = ["clock-top", "date"]
+id = "media"
+members = ["media", "visualizer"]
 padding = 10
 widget_spacing = 12
 
 [[bar.top.capsule_group]]
+id = "toggles"
+members = ["wifi-toggle", "bluetooth-toggle", "dnd-toggle", "nightlight", "caffeine", "power_profile"]
+padding = 10
+widget_spacing = 16
+
+[[bar.top.capsule_group]]
 id = "system"
-members = ["cpu", "ram", "temp"]
+members = ["cpu", "ram", "temp", "disk"]
 padding = 10
 widget_spacing = 14
 
 [[bar.top.capsule_group]]
 id = "tools"
-members = ["tray", "caffeine", "screenshot", "clipboard", "wallpaper", "settings"]
+members = ["screenshot", "clipboard", "wallpaper", "settings"]
 padding = 10
 widget_spacing = 14
 
 [widget.launcher]
-color = "primary"
+capsule = true
+capsule_fill = "primary"
+capsule_foreground = "on_primary"
+capsule_padding = 8
 
 [widget.clock]
 vertical_format = "{:%H\n%M}"
 tooltip_format = "{:%A, %d %B %Y}"
 font_weight = 700
 
-[widget.clock-top]
-type = "clock"
-format = "{:%H:%M}"
-tooltip_format = "{:%A, %d %B %Y}"
-font_weight = 700
-font_scale = 1.15
-
-[widget.date]
-type = "clock"
-format = "{:%a %d %b}"
-color = "secondary"
+# --- dashboard strip: now playing ---
 
 [widget.media]
 hide_when_no_media = true
-art_size = 24
-max_length = 280
+art_size = 26
+max_length = 260
 title_scroll = "on_hover"
+
+[widget.visualizer]
+type = "audio_visualizer"
+width = 48
+bands = 14
+color_1 = "primary"
+color_2 = "tertiary"
+
+# --- dashboard strip: toggles (left click toggles, right click opens the tab) ---
+
+[widget.wifi-toggle]
+type = "network"
+show_label = false
+vpn_status = "hidden"
+
+[widget.wifi-toggle.actions]
+left = "wifi-toggle"
+right = "panel-toggle control-center network"
+
+[widget.bluetooth-toggle]
+type = "bluetooth"
+
+[widget.bluetooth-toggle.actions]
+left = "bluetooth-toggle"
+right = "panel-toggle control-center bluetooth"
+
+[widget.dnd-toggle]
+type = "notifications"
+
+[widget.dnd-toggle.actions]
+left = "notification-dnd-toggle"
+right = "panel-toggle control-center notifications"
+
+[widget.power_profile.actions]
+right = "panel-toggle control-center power"
+
+# --- dashboard strip: performance (click any stat for the full system tab) ---
 
 [widget.cpu]
 type = "sysmon"
 stat = "cpu_usage"
 
+[widget.cpu.actions]
+left = "panel-toggle control-center system"
+
 [widget.ram]
 type = "sysmon"
 stat = "ram_pct"
+
+[widget.ram.actions]
+left = "panel-toggle control-center system"
 
 [widget.temp]
 type = "sysmon"
 stat = "cpu_temp"
 visualization = "none"
+
+[widget.temp.actions]
+left = "panel-toggle control-center system"
+
+[widget.disk]
+type = "sysmon"
+stat = "disk_used_pct"
+path = "/"
+
+[widget.disk.actions]
+left = "panel-toggle control-center system"
 
 [widget.workspaces]
 style = "focus_hint"
