@@ -67,6 +67,10 @@ action = "control-center"
 width = 900
 sidebar = "full"
 show_shortcut_labels = false
+# The Media tab's big player and visualizer are not configurable, so it is
+# hidden. Now-playing stays on the Start page and the top strip; play/pause
+# via the strip's media pill (right click) or the media keys.
+hidden_tabs = ["media"]
 
 # Home-tab quick tiles (max 6). Wi-Fi and Bluetooth also sit on the rail, so
 # Bluetooth gives way to the Mullvad tile (plugins/mullvad: click toggles the
