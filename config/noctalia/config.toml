@@ -70,7 +70,9 @@ show_shortcut_labels = false
 # The Media tab's big player and visualizer are not configurable, so it is
 # hidden. Now-playing stays on the Start page and the top strip; play/pause
 # via the strip's media pill (right click) or the media keys.
-hidden_tabs = ["media"]
+# The Monitor tab only held a brightness slider; brightness is handled on the
+# left rail instead (see [widget.brightness]).
+hidden_tabs = ["media", "monitor"]
 
 # Home-tab quick tiles (max 6). Wi-Fi and Bluetooth also sit on the rail, so
 # Bluetooth gives way to the Mullvad tile (plugins/mullvad: click toggles the
@@ -268,8 +270,14 @@ type = "fool/mullvad:bar"
 [widget.volume]
 show_label = false
 
+# Brightness lives on the rail: scroll for 5% steps, click for 10% steps.
+# Hover shows the current level; every change shows the on-screen popup.
 [widget.brightness]
 show_label = false
+
+[widget.brightness.actions]
+left = "brightness-up current 10%"
+right = "brightness-down current 10%"
 
 [widget.battery]
 show_label = false
