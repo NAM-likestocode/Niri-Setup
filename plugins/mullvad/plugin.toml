@@ -1,0 +1,38 @@
+# Mullvad VPN without the Electron app. Everything goes through the `mullvad`
+# CLI that ships with the daemon, so the tunnel keeps working (and auto-connects
+# at boot) with the GUI never launched.
+#
+# service  -> follows `mullvad status listen`, publishes the tunnel state
+# bar      -> shield icon on the rail: colour = state, click = panel, right-click = toggle
+# panel    -> connect/disconnect, reconnect, and a country/city picker
+# shortcut -> control-center tile: click = toggle, right-click = panel
+
+id          = "fool/mullvad"
+name        = "Mullvad VPN"
+version     = "1.0.0"
+plugin_api  = 24
+author      = "fool"
+icon        = "shield-lock"
+dependencies = ["mullvad-vpn"]
+description = "Mullvad status, connect/disconnect, and location picker driven by the mullvad CLI."
+
+[[service]]
+id    = "status"
+entry = "service.luau"
+
+[[widget]]
+id    = "bar"
+entry = "widget.luau"
+
+[[panel]]
+id     = "panel"
+entry  = "panel.luau"
+width  = 380
+height = 560
+placement = "attached"
+position  = "auto"
+open_near_click = true
+
+[[shortcut]]
+id    = "toggle"
+entry = "shortcut.luau"

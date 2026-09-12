@@ -32,7 +32,7 @@ transparency_mode = "soft"
 # Declaring any source replaces Noctalia's defaults, so the two store sources
 # are listed here as well.
 [plugins]
-enabled = ["fool/dashboard"]
+enabled = ["fool/dashboard", "fool/mullvad"]
 
 [[plugins.source]]
 name = "niri-desktop"
@@ -68,6 +68,27 @@ width = 900
 sidebar = "full"
 show_shortcut_labels = false
 
+# Home-tab quick tiles (max 6). Wi-Fi and Bluetooth also sit on the rail, so
+# Bluetooth gives way to the Mullvad tile (plugins/mullvad: click toggles the
+# tunnel, right-click opens the location picker).
+[[control_center.shortcuts]]
+type = "wifi"
+
+[[control_center.shortcuts]]
+type = "fool/mullvad:toggle"
+
+[[control_center.shortcuts]]
+type = "caffeine"
+
+[[control_center.shortcuts]]
+type = "nightlight"
+
+[[control_center.shortcuts]]
+type = "notification"
+
+[[control_center.shortcuts]]
+type = "power_profile"
+
 [bar]
 order = ["default", "top"]
 
@@ -93,7 +114,7 @@ end = ["group:status", "group:actions"]
 
 [[bar.default.capsule_group]]
 id = "status"
-members = ["tray", "network", "bluetooth", "volume", "brightness", "battery"]
+members = ["tray", "network", "vpn", "bluetooth", "volume", "brightness", "battery"]
 padding = 8
 widget_spacing = 12
 opacity = 0.9
@@ -231,6 +252,14 @@ hide_passive = true
 
 [widget.network]
 show_label = false
+# The built-in shield only knows NetworkManager VPNs; Mullvad has its own
+# widget below, so keep the Wi-Fi glyph here.
+vpn_status = "hidden"
+
+# Mullvad (plugins/mullvad): shield coloured by tunnel state. Click opens the
+# connect/disconnect + location panel; right-click toggles the tunnel.
+[widget.vpn]
+type = "fool/mullvad:bar"
 
 [widget.volume]
 show_label = false

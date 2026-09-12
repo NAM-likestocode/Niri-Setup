@@ -32,7 +32,8 @@ config/
 data/
 └── applications/           # per-user app launch overrides, including stable VLC on XWayland
 plugins/
-└── dashboard/              # Noctalia plugin: strip button that opens the dashboard on hover
+├── dashboard/              # Noctalia plugin: strip button that opens the dashboard on hover
+└── mullvad/                # Noctalia plugin: Mullvad status, toggle, and location picker (no Electron GUI)
 themes/
 ├── current                 # runtime selector; ignored by Git
 ├── generated/              # current wallpaper palette; ignored by Git
@@ -70,7 +71,26 @@ until you click elsewhere or press Escape.
 The hover behaviour comes from the small `fool/dashboard` plugin in `plugins/`
 (built-in bar widgets only react to clicks). The repository's `plugins/` directory is
 registered as a local plugin source in `config/noctalia/config.toml`; edits to the
-Luau script hot-reload.
+Luau scripts hot-reload.
+
+### Mullvad VPN
+
+The Mullvad Electron app is not used (it costs ~700 MB of RAM for a control panel;
+the tunnel itself is `mullvad-daemon`, a system service that auto-connects at boot).
+Instead the `fool/mullvad` plugin in `plugins/mullvad/` drives the `mullvad` CLI:
+
+- **Rail widget** (`vpn` in the status pill): a shield coloured by tunnel state —
+  accent when connected, warning while connecting, red when the tunnel is down.
+  Click opens the Mullvad panel; right-click connects/disconnects.
+- **Panel**: state, relay, exit IP, Connect/Disconnect and Reconnect, plus a
+  searchable country/city picker. Clicking a country uses any relay there; expand it
+  and click a city to pin that city. Picking sets the relay constraint and connects.
+- **Dashboard tile** (`fool/mullvad:toggle` in `[[control_center.shortcuts]]`):
+  click toggles the tunnel, right-click opens the panel.
+
+A background service follows `mullvad status listen`, so every surface updates the
+moment the daemon changes state. The built-in network widget's own VPN shield is
+hidden (`vpn_status = "hidden"`) because it only knows NetworkManager VPNs.
 
 ## Wallpaper-driven themes
 
