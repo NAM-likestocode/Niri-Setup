@@ -69,7 +69,7 @@ render = function()
     table.insert(items, ui.button({
       key = tab.context,
       glyph = tab.glyph,
-      glyphSize = 16,
+      glyphSize = 20,
       variant = "ghost",
       selected = active == tab.context,
       tooltip = tabLabel(tab.context),
@@ -81,7 +81,7 @@ render = function()
     }))
   end
   local container = barWidget.isVertical() and ui.column or ui.row
-  barWidget.render(container({ gap = 2, align = "center", justify = "center" }, items))
+  barWidget.render(container({ gap = 4, align = "center", justify = "center" }, items))
 end
 
 function update()
