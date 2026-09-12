@@ -1,0 +1,18 @@
+{
+  "settings.tabs.label": "Tabs",
+  "settings.tabs.description": "One entry per tab as <control-center context>=<glyph>, in display order. Contexts: home, media, audio, monitor, system, power, network, bluetooth, weather, calendar, notifications, screen-time.",
+  "settings.dwell_ms.label": "Hover delay (ms)",
+  "settings.dwell_ms.description": "How long the pointer must rest on a tab before it opens. Prevents every tab from flashing past while sweeping across the bar; clicks open immediately.",
+  "tab.home": "Start",
+  "tab.media": "Media",
+  "tab.audio": "Audio",
+  "tab.monitor": "Monitor",
+  "tab.system": "System",
+  "tab.power": "Power",
+  "tab.network": "Network",
+  "tab.bluetooth": "Bluetooth",
+  "tab.weather": "Weather",
+  "tab.calendar": "Calendar",
+  "tab.notifications": "Notifications",
+  "tab.screen-time": "Screen time"
+}

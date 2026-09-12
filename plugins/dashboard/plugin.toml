@@ -1,11 +1,37 @@
 id          = "fool/dashboard"
-name        = "Dashboard button"
-version     = "1.0.0"
+name        = "Dashboard tabs"
+version     = "2.0.0"
 plugin_api  = 24
 author      = "fool"
 icon        = "layout-dashboard"
-description = "Bar button that opens the control center when hovered, not only when clicked."
+description = "The control center's tab bar as a bar widget: hovering a tab opens the dashboard on it."
+
+[[setting]]
+key       = "tabs"
+type      = "string_list"
+label_key = "settings.tabs.label"
+description_key = "settings.tabs.description"
+default   = [
+  "home=home",
+  "audio=volume",
+  "system=activity-heartbeat",
+  "power=battery-charging-2",
+  "network=wifi",
+  "bluetooth=bluetooth",
+  "weather=weather-cloud-sun",
+  "calendar=calendar-event",
+  "notifications=bell",
+]
+
+[[setting]]
+key       = "dwell_ms"
+type      = "int"
+label_key = "settings.dwell_ms.label"
+description_key = "settings.dwell_ms.description"
+default   = 120
+min       = 0
+max       = 1000
 
 [[widget]]
-id    = "button"
+id    = "tabs"
 entry = "widget.luau"

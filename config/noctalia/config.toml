@@ -63,13 +63,14 @@ action = "control-center"
 
 # The control center is the dashboard card: user, media, clock, weather,
 # quick toggles, and tabs for media, system graphs, calendar, and more.
-# "top" is a local addition: the tab list becomes an icon bar across the top
-# of the card (see ~/Documents/Projects/Coding/noctalia-patched). Swiping
-# either way over that bar switches tabs.
+# The card has no tab bar of its own: the tabs live on the top strip
+# (plugins/dashboard) and hovering one opens the card on that tab. "top" would
+# put an icon bar inside the card instead (local addition, see
+# ~/Documents/Projects/Coding/noctalia-patched).
 [control_center]
-width = 900
-sidebar = "top"
-sidebar_section = "top"
+width = 1000
+sidebar = "none"
+sidebar_section = "none"
 show_shortcut_labels = false
 # The Media tab's big player and visualizer are not configurable, so it is
 # hidden. Now-playing stays on the Start page and the top strip; play/pause
@@ -136,9 +137,9 @@ padding = 8
 widget_spacing = 12
 opacity = 0.9
 
-# Dashboard handle: hidden until the pointer touches the top screen edge,
-# then slides down as a centred strip. Clicking it (or its centre button)
-# drops the dashboard card down beneath it. Left: now playing. Right:
+# Dashboard strip: hidden until the pointer touches the top screen edge, then
+# slides down. Centre: the dashboard's tabs; resting the pointer on one drops
+# the card down beneath the strip on that tab. Left: now playing. Right:
 # performance and tools. Media lives here rather than on the rail because
 # Firefox keeps an idle player registered whenever it is open.
 [bar.top]
@@ -159,8 +160,13 @@ widget_spacing = 10
 capsule_fill = "surface_variant"
 capsule_opacity = 0.9
 start = ["group:media"]
-center = ["dashboard"]
+center = ["group:tabs"]
 end = ["group:system", "group:tools"]
+
+[[bar.top.capsule_group]]
+id = "tabs"
+members = ["dashboard"]
+padding = 6
 
 [bar.top.dead_zone.actions]
 left = "panel-toggle control-center"
@@ -209,14 +215,10 @@ bands = 14
 color_1 = "primary"
 color_2 = "tertiary"
 
-# --- dashboard strip: the card itself (plugins/dashboard: opens on hover) ---
+# --- dashboard strip: the card's tabs (plugins/dashboard: hover opens) ---
 
 [widget.dashboard]
-type = "fool/dashboard:button"
-capsule = true
-capsule_fill = "primary"
-capsule_foreground = "on_primary"
-capsule_padding = 10
+type = "fool/dashboard:tabs"
 
 # --- dashboard strip: performance (click any stat for the full system tab) ---
 

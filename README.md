@@ -5,7 +5,7 @@ An original, modular Arch Linux desktop inspired by the clean Saatvik Niri setup
 ## Stack
 
 - **Compositor:** Niri
-- **Shell:** Noctalia v5 (native C++/OpenGL) — bar, launcher, control center, notifications, lock screen, idle, wallpaper, clipboard history, polkit agent, volume/brightness OSD. Built locally from Arch's recipe with a small patch set (`~/Documents/Projects/Coding/noctalia-patched`): tabs across the top of the control center and swipe-to-switch-tab. The package is pinned via `IgnorePkg` in `/etc/pacman.conf`; see that project's README for updating.
+- **Shell:** Noctalia v5 (native C++/OpenGL) — bar, launcher, control center, notifications, lock screen, idle, wallpaper, clipboard history, polkit agent, volume/brightness OSD. Currently a local build from Arch's recipe plus a small patch set (`~/Documents/Projects/Coding/noctalia-patched`: an optional tabs-inside-the-card layout and swipe-to-switch-tab). The active configuration does not depend on those patches. The package is pinned via `IgnorePkg` in `/etc/pacman.conf`; see that project's README for updating.
 - **Primary terminal:** Kitty
 - **Fallback terminal:** Alacritty
 - **File manager:** Yazi
@@ -32,7 +32,7 @@ config/
 data/
 └── applications/           # per-user app launch overrides, including stable VLC on XWayland
 plugins/
-├── dashboard/              # Noctalia plugin: strip button that opens the dashboard on hover
+├── dashboard/              # Noctalia plugin: the dashboard's tabs on the strip; hovering one opens it
 └── mullvad/                # Noctalia plugin: Mullvad status, toggle, and location picker (no Electron GUI)
 themes/
 ├── current                 # runtime selector; ignored by Git
@@ -59,19 +59,19 @@ caffeine control in the control center.
 
 The left rail is the main bar. A second, invisible strip hides at the top edge and
 slides down when the pointer touches it: now-playing on the left, CPU/RAM/temp/disk
-and tools on the right, and a dashboard button in the middle. The dashboard is
-Noctalia's control center anchored to that strip (`panel_anchor_bar = "top"`), so
-it drops down from the top of the screen with the user card, media, clock, quick
-toggles, and tabs for system graphs, network, calendar, and more.
+and tools on the right, and the dashboard's tabs in the middle (Start, audio,
+system, power, network, Bluetooth, weather, calendar, notifications). The dashboard
+is Noctalia's control center anchored to that strip (`panel_anchor_bar = "top"`)
+with its own sidebar turned off (`sidebar = "none"`): rest the pointer on a tab and
+the card drops down beneath the strip on that tab; hover another tab to switch.
+Clicks open immediately. It stays open until you click elsewhere or press Escape.
+`Super+N`, the top-right hot corner, and clicking empty strip space open it on Start.
 
-Open it by hovering the strip's centre button, pushing the pointer into the
-top-right corner, clicking any empty part of the strip, or `Super+N`. It stays open
-until you click elsewhere or press Escape.
-
-The hover behaviour comes from the small `fool/dashboard` plugin in `plugins/`
-(built-in bar widgets only react to clicks). The repository's `plugins/` directory is
-registered as a local plugin source in `config/noctalia/config.toml`; edits to the
-Luau scripts hot-reload.
+The tab row is the `fool/dashboard` plugin in `plugins/` (built-in bar widgets only
+react to clicks). Its tab list and hover delay are plugin settings (Settings →
+Plugins, or `[plugin_settings."fool/dashboard"]`). The repository's `plugins/`
+directory is registered as a local plugin source in `config/noctalia/config.toml`;
+edits to the Luau scripts hot-reload.
 
 ### Mullvad VPN
 
