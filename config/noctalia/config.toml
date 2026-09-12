@@ -22,32 +22,77 @@ wallpaper_scheme = "m3-content"
 enable_builtin_templates = false
 enable_community_templates = false
 
-# Slim vertical rail on the left, same order as the previous Waybar layout.
+[shell.panel]
+transparency_mode = "soft"
+
+# Floating vertical rail on the left: icons only, status and actions grouped
+# into pills, privacy indicators appear only while something is capturing.
+# No media widget: Firefox keeps an idle MPRIS player registered whenever it is
+# open, which would pin a "no media" icon to the bar. Media lives in the
+# control center (Super+N) and on the media keys instead.
 [bar.default]
 position = "left"
-thickness = 42
-margin_ends = 0
-radius = 0
+thickness = 48
+margin_edge = 8
+margin_ends = 8
+radius = 16
 concave_edge_corners = false
-background_opacity = 0.94
-padding = 8
-widget_spacing = 4
+background_opacity = 0.82
+shadow = true
+padding = 10
+widget_spacing = 8
+capsule_fill = "surface_variant"
+capsule_opacity = 0.9
 start = ["launcher", "clock"]
-center = ["media", "workspaces", "privacy"]
-end = [
-    "tray",
-    "network",
-    "bluetooth",
-    "volume",
-    "brightness",
-    "battery",
-    "notifications",
-    "control-center",
-    "session",
-]
+center = ["workspaces", "privacy"]
+end = ["group:status", "group:actions"]
+
+[[bar.default.capsule_group]]
+id = "status"
+members = ["tray", "network", "bluetooth", "volume", "brightness", "battery"]
+padding = 8
+widget_spacing = 12
+opacity = 0.9
+
+[[bar.default.capsule_group]]
+id = "actions"
+members = ["notifications", "control-center", "session"]
+padding = 8
+widget_spacing = 12
+opacity = 0.9
+
+[widget.launcher]
+capsule = true
+capsule_fill = "primary"
+capsule_foreground = "on_primary"
+capsule_padding = 8
 
 [widget.clock]
-format = "{:%H\n%M}"
+vertical_format = "{:%H\n%M}"
+tooltip_format = "{:%A, %d %B %Y}"
+font_weight = 700
+
+[widget.workspaces]
+style = "focus_hint"
+show_icons = true
+
+[widget.privacy]
+hide_inactive = true
+
+[widget.tray]
+hide_passive = true
+
+[widget.network]
+show_label = false
+
+[widget.volume]
+show_label = false
+
+[widget.brightness]
+show_label = false
+
+[widget.battery]
+show_label = false
 
 [wallpaper]
 enabled = true

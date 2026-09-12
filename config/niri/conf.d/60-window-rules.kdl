@@ -48,3 +48,12 @@ layer-rule {
     match namespace="^noctalia-backdrop"
     place-within-backdrop true
 }
+
+// Noctalia requests blur for its surfaces itself; just blur the real content
+// behind them rather than the wallpaper (xray) so the effect looks natural.
+layer-rule {
+    match namespace=r#"^noctalia-(bar-[^"]+|notification|dock|panel|attached-panel|osd)$"#
+    background-effect {
+        xray false
+    }
+}
