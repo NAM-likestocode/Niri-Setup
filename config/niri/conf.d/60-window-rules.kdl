@@ -30,7 +30,7 @@ window-rule {
 }
 
 window-rule {
-    match app-id=r#"^(nm-connection-editor|pavucontrol)$"#
+    match app-id=r#"^pavucontrol$"#
     open-floating true
     default-column-width { fixed 900; }
 }
