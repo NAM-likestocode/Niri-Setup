@@ -8,11 +8,9 @@ ROOT=$(cd -- "$(dirname -- "$(readlink -f -- "${BASH_SOURCE[0]}")")/.." && pwd)
 # point also handles an atomically switched theme symlink.
 touch "$ROOT/config/niri/config.kdl"
 
-if pgrep -x waybar >/dev/null; then
-    pkill -USR2 -x waybar
-fi
-if pgrep -x mako >/dev/null; then
-    makoctl reload
+# Noctalia hot-reloads its own config; this only forces a re-read after edits.
+if pgrep -x noctalia >/dev/null; then
+    noctalia msg config-reload >/dev/null
 fi
 if pgrep -x kitty >/dev/null; then
     pkill -USR1 -x kitty

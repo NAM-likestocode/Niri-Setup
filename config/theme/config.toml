@@ -6,9 +6,5 @@ clusters = 10
 # themes/current. Templates use Python string.Template placeholders.
 [templates]
 niri = { input = "templates/niri.kdl", output = "niri.kdl" }
-waybar = { input = "templates/waybar.css", output = "waybar.css" }
 kitty = { input = "templates/kitty.conf", output = "kitty.conf" }
 alacritty = { input = "templates/alacritty.toml", output = "alacritty.toml" }
-fuzzel = { input = "templates/fuzzel.ini", output = "fuzzel.ini" }
-mako = { input = "templates/mako.conf", output = "mako.conf" }
-swaylock = { input = "templates/swaylock.conf", output = "swaylock.conf" }

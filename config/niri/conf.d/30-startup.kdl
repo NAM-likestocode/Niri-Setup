@@ -1,12 +1,6 @@
 // Core desktop services. Each remains independently replaceable.
-// waybar is managed by systemd (waybar.service) so it auto-restarts on crash.
-spawn-at-startup "mako"
-spawn-at-startup "awww-daemon" "--quiet"
-spawn-sh-at-startup "sleep 0.5; ~/.local/bin/niri-wallpaper restore"
-spawn-at-startup "nm-applet" "--indicator"
-spawn-at-startup "blueman-applet"
-spawn-at-startup "udiskie" "--tray"
-spawn-at-startup "niri-clipboard" "watch"
-spawn-at-startup "/usr/lib/polkit-gnome/polkit-gnome-authentication-agent-1"
-// Idle actions defer while audio or video is playing; see bin/niri-idle-lock.
-spawn-at-startup "swayidle" "-w" "timeout" "600" "niri-idle-lock lock" "timeout" "900" "niri-idle-lock monitors" "before-sleep" "swaylock -f"
+// Noctalia provides the bar, launcher, notifications, lock screen, idle
+// actions, wallpaper, clipboard history, polkit agent, and volume/brightness
+// OSD. Configuration lives in config/noctalia/.
+spawn-at-startup "noctalia"
+spawn-at-startup "udiskie"

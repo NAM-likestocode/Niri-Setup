@@ -1,8 +1,9 @@
 binds {
-    XF86AudioRaiseVolume allow-when-locked=true { spawn-sh "wpctl set-volume @DEFAULT_AUDIO_SINK@ 0.05+ -l 1.0"; }
-    XF86AudioLowerVolume allow-when-locked=true { spawn-sh "wpctl set-volume @DEFAULT_AUDIO_SINK@ 0.05-"; }
-    XF86AudioMute allow-when-locked=true { spawn-sh "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"; }
-    XF86AudioMicMute allow-when-locked=true { spawn-sh "wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"; }
+    // Routed through Noctalia so the on-screen volume/brightness popups appear.
+    XF86AudioRaiseVolume allow-when-locked=true { spawn "noctalia" "msg" "volume-up"; }
+    XF86AudioLowerVolume allow-when-locked=true { spawn "noctalia" "msg" "volume-down"; }
+    XF86AudioMute allow-when-locked=true { spawn "noctalia" "msg" "volume-mute"; }
+    XF86AudioMicMute allow-when-locked=true { spawn "noctalia" "msg" "mic-mute"; }
 
     XF86AudioPlay allow-when-locked=true { spawn "playerctl" "play-pause"; }
     XF86AudioPause allow-when-locked=true { spawn "playerctl" "play-pause"; }
@@ -10,15 +11,15 @@ binds {
     XF86AudioPrev allow-when-locked=true { spawn "playerctl" "previous"; }
     XF86AudioNext allow-when-locked=true { spawn "playerctl" "next"; }
 
-    XF86MonBrightnessUp allow-when-locked=true { spawn "brightnessctl" "--class=backlight" "--exponent=4" "set" "+5%"; }
-    XF86MonBrightnessDown allow-when-locked=true { spawn "brightnessctl" "--class=backlight" "--exponent=4" "set" "5%-"; }
+    XF86MonBrightnessUp allow-when-locked=true { spawn "noctalia" "msg" "brightness-up"; }
+    XF86MonBrightnessDown allow-when-locked=true { spawn "noctalia" "msg" "brightness-down"; }
 
     Print hotkey-overlay-title="Interactive Screenshot" { screenshot; }
     Ctrl+Print hotkey-overlay-title="Screenshot Screen" { screenshot-screen; }
     Alt+Print hotkey-overlay-title="Screenshot Window" { screenshot-window; }
     Mod+S hotkey-overlay-title="Interactive Screenshot" { screenshot; }
     Mod+Shift+S hotkey-overlay-title="Screenshot with Annotation" { spawn "niri-screenshot" "region"; }
-    Mod+Shift+D hotkey-overlay-title="Toggle Do Not Disturb" { spawn "niri-dnd" "toggle"; }
+    Mod+Shift+D hotkey-overlay-title="Toggle Do Not Disturb" { spawn "noctalia" "msg" "notification-dnd-toggle"; }
 
     Mod+Alt+W hotkey-overlay-title="Validate and Reload Desktop" { spawn "niri-desktop-reload"; }
     Mod+Shift+P hotkey-overlay-title="Power Off Monitors" { power-off-monitors; }

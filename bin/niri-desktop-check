@@ -6,17 +6,8 @@ ROOT=$(cd -- "$(dirname -- "$(readlink -f -- "${BASH_SOURCE[0]}")")/.." && pwd)
 printf 'Checking Niri...\n'
 niri validate --config "$ROOT/config/niri/config.kdl"
 
-printf 'Checking Waybar JSON...\n'
-python3 - "$ROOT" <<'PY'
-import json
-import pathlib
-import sys
-root = pathlib.Path(sys.argv[1])
-for path in [root / "config/waybar/config.jsonc", *sorted((root / "config/waybar/modules").glob("*.jsonc"))]:
-    with path.open(encoding="utf-8") as handle:
-        json.load(handle)
-    print(f"  valid: {path.relative_to(root)}")
-PY
+printf 'Checking Noctalia...\n'
+noctalia config validate "$ROOT/config/noctalia" | grep -v '\[INF\]'
 
 printf 'Checking TOML and active theme...\n'
 python3 - "$ROOT" <<'PY'
@@ -34,14 +25,11 @@ for path in [
     with path.open("rb") as handle:
         tomllib.load(handle)
     print(f"  valid: {path.relative_to(root)}")
-for name in ["niri.kdl", "waybar.css", "kitty.conf", "alacritty.toml", "fuzzel.ini", "mako.conf", "swaylock.conf"]:
+for name in ["niri.kdl", "kitty.conf", "alacritty.toml"]:
     path = root / "themes/current" / name
     if not path.is_file():
         raise SystemExit(f"Active theme is missing: {name}")
 PY
-
-printf 'Checking Fuzzel...\n'
-fuzzel --check-config --config "$ROOT/config/fuzzel/fuzzel.ini"
 
 printf 'Checking desktop entries...\n'
 desktop-file-validate "$ROOT/data/applications/vlc.desktop"
@@ -55,7 +43,7 @@ for script in "$ROOT"/bin/*; do
     esac
 done
 
-for command in niri waybar kitty alacritty fuzzel mako swaylock awww awww-daemon wallpaper-palette yazi ya udisksctl lsblk eject desktop-file-validate update-desktop-database; do
+for command in niri noctalia kitty alacritty wallpaper-palette yazi ya udisksctl lsblk eject desktop-file-validate update-desktop-database; do
     command -v "$command" >/dev/null || { printf 'Missing command: %s\n' "$command" >&2; exit 1; }
 done
 

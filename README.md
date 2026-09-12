@@ -5,16 +5,12 @@ An original, modular Arch Linux desktop inspired by the clean Saatvik Niri setup
 ## Stack
 
 - **Compositor:** Niri
-- **Bar:** Waybar, slim vertical edge rail
+- **Shell:** Noctalia v5 (native C++/OpenGL, official Arch package) — bar, launcher, control center, notifications, lock screen, idle, wallpaper, clipboard history, polkit agent, volume/brightness OSD
 - **Primary terminal:** Kitty
 - **Fallback terminal:** Alacritty
 - **File manager:** Yazi
-- **Launcher:** Fuzzel
-- **Notifications:** Mako
-- **Wallpaper:** awww
-- **Wallpaper palette:** `wallpaper-palette` (local reusable tool)
-- **Lock screen:** swaylock
-- **Clipboard history:** cliphist, picked through Fuzzel
+- **Wallpaper palette:** `wallpaper-palette` (local reusable tool) for Niri, Kitty, and Alacritty colors
+- **Removable media:** udiskie automount, plus the Yazi mount manager
 - **Screenshot annotation:** satty, on top of Niri's native capture
 
 All pieces are independent. Updating or replacing one component should not require rewriting the rest.
@@ -28,13 +24,10 @@ config/
 │   ├── conf.d/             # core, input, layout, motion, startup, binds, rules
 │   ├── local.example.kdl   # machine-specific example
 │   └── local.kdl           # active machine settings; ignored by Git
-├── waybar/                 # bar placement, modules, and component styling
+├── noctalia/               # shell configuration (bar layout, idle, wallpaper, hooks)
 ├── kitty/                  # primary terminal behavior and keybindings
 ├── alacritty/              # fallback terminal behavior
 ├── yazi/                   # terminal file manager and USB mount manager
-├── fuzzel/                 # launcher behavior
-├── mako/                   # notification behavior
-├── swaylock/               # lock-screen theme link
 └── theme/                  # palette-to-component templates and renderer config
 data/
 └── applications/           # per-user app launch overrides, including stable VLC on XWayland
@@ -43,27 +36,41 @@ themes/
 ├── generated/              # current wallpaper palette; ignored by Git
 └── midnight/               # tracked static fallback palette
 wallpapers/                 # tracked default wallpapers
-bin/                        # activate, validate, reload, wallpaper, and theme tools
+bin/                        # activate, validate, reload, and theme tools
 ```
 
 The active component directories under `~/.config` and app overrides under `~/.local/share/applications` are symlinks into this repository. Original files are backed up under `~/.local/state/niri-desktop/backups/`.
 
+## Noctalia
+
+Noctalia is configured declaratively in `config/noctalia/config.toml`. Changes made
+through its Settings window (`Super+Shift+N`) are stored separately in
+`~/.local/state/noctalia/settings.toml` and take precedence; delete that file to
+return to the tracked configuration. Validate edits with `noctalia config validate`.
+
+Noctalia locks the session before suspend on its own, and idle actions respect
+apps that inhibit idle (video playback). Toggle idle inhibition manually with the
+caffeine control in the control center.
+
 ## Wallpaper-driven themes
 
-Choosing a wallpaper extracts several weighted colors from the complete image and generates a coordinated **dark** palette for Niri, Waybar, Kitty, Alacritty, Fuzzel, Mako, and swaylock. Generated output stays ignored so ordinary wallpaper changes never dirty Git.
+Noctalia displays the wallpaper and colors its own UI from it. Whenever it applies a
+new wallpaper, a `wallpaper_changed` hook runs `niri-auto-theme`, which extracts
+several weighted colors from the complete image and renders a coordinated **dark**
+palette for Niri, Kitty, and Alacritty. Generated output stays ignored so ordinary
+wallpaper changes never dirty Git.
 
 The reusable extractor lives in its own repository at `~/Projects/desktop-tools/wallpaper-palette` and is exposed through `~/.local/bin/wallpaper-palette`.
 
 ```bash
-niri-wallpaper                  # choose a local wallpaper and apply its palette
-niri-wallpaper sources          # open a curated wallpaper source
+niri-auto-theme                 # regenerate from the wallpaper Noctalia is showing
 niri-auto-theme /path/image     # regenerate from one image
 niri-theme                      # show automatic and static modes
-niri-theme auto                 # regenerate from the current wallpaper
 niri-theme midnight             # temporarily use the static fallback
 ```
 
-All managed components, including existing Kitty windows, reload automatically.
+Pick wallpapers with `Super+W`; the picker browses `~/Media/Pictures/Wallpapers`.
+Existing Kitty windows reload automatically.
 
 ## Good wallpaper sources
 
@@ -74,40 +81,21 @@ All managed components, including existing Kitty windows, reload automatically.
 - [sheepla/wallpapers](https://github.com/sheepla/wallpapers) — small CC0 minimal collection
 - [ambient-wallpaper-archive](https://github.com/devin-cybersec/ambient-wallpaper-archive) — curated dark landscape collection
 
-Save downloaded images under `~/Media/Pictures/Wallpapers`; they appear in `niri-wallpaper` automatically.
+Save downloaded images under `~/Media/Pictures/Wallpapers`; they appear in the wallpaper picker automatically.
 
-## Clipboard, screenshots, and notifications
+## Screenshots
 
-**Clipboard history** is stored by `cliphist` through two `wl-paste` watchers started
-with the session, and picked with Fuzzel on `Super+Shift+V`. Text and images are both
-kept. `niri-clipboard delete` removes a single entry and `niri-clipboard wipe` clears
-everything.
-
-**Screenshots** keep Niri's native capture as the primary path (`Super+S`, `Print`).
-`Super+Shift+S` adds an annotation step: select a region, mark it up in satty, then
-save and copy. Images land in `~/Media/Pictures/Screenshots`; override the location
-with `NIRI_SCREENSHOT_DIR`.
-
-**Do not disturb** is a Mako mode that hides notifications entirely. Toggle it with
-`Super+Shift+D` or the Waybar bell icon. The icon turns amber while notifications are
-silenced.
-
-**Idle behavior** defers while media is playing. Swayidle calls `niri-idle-lock`
-instead of `swaylock` directly, so a video or music keeps the screen alive; the
-pending lock runs once playback stops. Detection uses MPRIS status and, as a
-fallback, whether any audio sink is actually running. Tune the poll interval with
-`NIRI_IDLE_POLL` and the deferral ceiling with `NIRI_IDLE_MAX_WAIT`.
+Niri's native capture is the primary path (`Super+S`, `Print`). `Super+Shift+S` adds
+an annotation step: select a region, mark it up in satty, then save and copy. Images
+land in `~/Media/Pictures/Screenshots`; override the location with `NIRI_SCREENSHOT_DIR`.
 
 ## Everyday commands
 
 ```bash
 niri-desktop-check      # validate files without changing the session
-niri-desktop-reload     # validate, then reload Niri/Waybar/Mako
-niri-session-menu       # lock, suspend, log out, reboot, or power off
-niri-clipboard          # pick from clipboard history (also: watch/delete/wipe)
+niri-desktop-reload     # validate, then reload Niri, Noctalia, and Kitty
 niri-screenshot         # capture a region and annotate it (also: screen/clipboard)
-niri-dnd                # toggle do-not-disturb (also: status, for Waybar)
-niri-idle-lock          # idle action that waits for media playback to finish
+noctalia msg <command>  # drive the shell from scripts; see docs.noctalia.dev/noctalia/ipc/
 ```
 
 ## Main keybinds
@@ -115,11 +103,12 @@ niri-idle-lock          # idle action that waits for media playback to finish
 - `Super+K` — keybind guide
 - `Super+Enter` — Kitty
 - `Super+Shift+Enter` — Alacritty fallback
-- `Super+D` — application launcher
+- `Super+Space` — application launcher
+- `Super+N` — control center (network, Bluetooth, audio, notifications)
+- `Super+Shift+N` — Noctalia settings
 - `Super+B` — browser
 - `Super+E` — Yazi file manager (`M` opens the USB mount manager)
-- `Super+W` — wallpaper selector
-- `Super+Shift+W` — curated wallpaper sources
+- `Super+W` — wallpaper picker
 - `Super+Shift+E` — session menu
 - `Super+Shift+V` — clipboard history
 - `Super+S` — interactive screenshot
@@ -132,7 +121,7 @@ Niri shows the complete list through `Super+K`.
 
 ## Safe customization
 
-- Change bar contents in `config/waybar/config.jsonc` and `config/waybar/modules/`.
+- Change bar contents and shell behavior in `config/noctalia/config.toml`.
 - Change Niri behavior in one file under `config/niri/conf.d/`.
 - Put monitor/GPU overrides in ignored `config/niri/local.kdl`.
 - Change generated color mappings in `config/theme/templates/`.

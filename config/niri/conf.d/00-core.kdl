@@ -9,3 +9,8 @@ cursor {
     hide-when-typing
     hide-after-inactive-ms 4000
 }
+
+// Lets Noctalia notification actions raise the source window.
+debug {
+    honor-xdg-activation-with-invalid-serial
+}

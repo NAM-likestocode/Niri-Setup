@@ -28,7 +28,7 @@ fi
 theme=$1
 target=$ROOT/themes/$theme
 [[ -d "$target" && "$theme" != generated ]] || { printf 'Unknown static theme: %s\n' "$theme" >&2; exit 1; }
-for file in niri.kdl waybar.css kitty.conf alacritty.toml fuzzel.ini mako.conf swaylock.conf; do
+for file in niri.kdl kitty.conf alacritty.toml; do
     [[ -f "$target/$file" ]] || { printf 'Theme is missing %s\n' "$file" >&2; exit 1; }
 done
 

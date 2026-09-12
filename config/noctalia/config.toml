@@ -1,0 +1,87 @@
+# Noctalia v5 shell for niri-desktop: bar, launcher, notifications, lock
+# screen, idle, wallpaper, clipboard, polkit agent, and OSD in one process.
+#
+# This file is the hand-written base layer. Anything changed through the
+# Settings window is saved to ~/.local/state/noctalia/settings.toml and wins
+# over these values. Run `noctalia config validate` after editing.
+
+[shell]
+font_family = "JetBrainsMono Nerd Font"
+polkit_agent = true
+setup_wizard_enabled = false
+clipboard_enabled = true
+
+[theme]
+mode = "dark"
+# Shell colours follow the wallpaper. Kitty, Alacritty, and Niri keep using the
+# project's own wallpaper-palette pipeline (see the wallpaper_changed hook).
+source = "wallpaper"
+wallpaper_scheme = "m3-content"
+
+[theme.templates]
+enable_builtin_templates = false
+enable_community_templates = false
+
+# Slim vertical rail on the left, same order as the previous Waybar layout.
+[bar.default]
+position = "left"
+thickness = 42
+margin_ends = 0
+radius = 0
+concave_edge_corners = false
+background_opacity = 0.94
+padding = 8
+widget_spacing = 4
+start = ["launcher", "clock"]
+center = ["media", "workspaces", "privacy"]
+end = [
+    "tray",
+    "network",
+    "bluetooth",
+    "volume",
+    "brightness",
+    "battery",
+    "notifications",
+    "control-center",
+    "session",
+]
+
+[widget.clock]
+format = "{:%H\n%M}"
+
+[wallpaper]
+enabled = true
+directory = "~/Media/Pictures/Wallpapers"
+fill_mode = "crop"
+transition_duration = 800
+
+[wallpaper.default]
+path = "~/Projects/niri-desktop/wallpapers/midnight.png"
+
+# Blurred wallpaper behind Niri's overview (see the layer-rule in
+# config/niri/conf.d/60-window-rules.kdl).
+[backdrop]
+enabled = true
+
+[lockscreen]
+enabled = true
+lock_before_suspend = true
+
+# Same timings as the old swayidle setup: lock after 10 minutes, screens off
+# after 15. Apps that inhibit idle (video playback) still block both.
+[idle.behavior.lock]
+enabled = true
+timeout = 600
+action = "lock"
+
+[idle.behavior.screen-off]
+enabled = true
+timeout = 900
+action = "screen_off"
+
+[notification]
+position = "top_right"
+
+# Re-theme Kitty, Alacritty, and Niri from the wallpaper Noctalia just applied.
+[hooks]
+wallpaper_changed = "niri-auto-theme \"$NOCTALIA_WALLPAPER_PATH\""
