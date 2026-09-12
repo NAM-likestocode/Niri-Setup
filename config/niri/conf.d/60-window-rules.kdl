@@ -58,3 +58,12 @@ layer-rule {
     }
 }
 
+// The top strip has no background of its own; blurring its full rectangle
+// would draw a hazy band across the top of the screen.
+layer-rule {
+    match namespace="^noctalia-bar-top$"
+    background-effect {
+        blur false
+    }
+}
+
