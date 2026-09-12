@@ -63,9 +63,13 @@ action = "control-center"
 
 # The control center is the dashboard card: user, media, clock, weather,
 # quick toggles, and tabs for media, system graphs, calendar, and more.
+# "top" is a local addition: the tab list becomes an icon bar across the top
+# of the card (see ~/Documents/Projects/Coding/noctalia-patched). Swiping
+# either way over that bar switches tabs.
 [control_center]
 width = 900
-sidebar = "full"
+sidebar = "top"
+sidebar_section = "top"
 show_shortcut_labels = false
 # The Media tab's big player and visualizer are not configurable, so it is
 # hidden. Now-playing stays on the Start page and the top strip; play/pause

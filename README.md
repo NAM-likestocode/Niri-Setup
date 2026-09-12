@@ -5,7 +5,7 @@ An original, modular Arch Linux desktop inspired by the clean Saatvik Niri setup
 ## Stack
 
 - **Compositor:** Niri
-- **Shell:** Noctalia v5 (native C++/OpenGL, official Arch package) — bar, launcher, control center, notifications, lock screen, idle, wallpaper, clipboard history, polkit agent, volume/brightness OSD
+- **Shell:** Noctalia v5 (native C++/OpenGL) — bar, launcher, control center, notifications, lock screen, idle, wallpaper, clipboard history, polkit agent, volume/brightness OSD. Built locally from Arch's recipe with a small patch set (`~/Documents/Projects/Coding/noctalia-patched`): tabs across the top of the control center and swipe-to-switch-tab. The package is pinned via `IgnorePkg` in `/etc/pacman.conf`; see that project's README for updating.
 - **Primary terminal:** Kitty
 - **Fallback terminal:** Alacritty
 - **File manager:** Yazi
