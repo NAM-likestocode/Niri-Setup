@@ -27,6 +27,7 @@ This repository is the source of truth for the user's Niri desktop configuration
 - `config/yazi/` — terminal file manager configuration and managed plugins
 - `config/theme/` — palette renderer configuration and component templates (Niri, Kitty, Alacritty)
 - `data/applications/` — per-user desktop entry overrides for app-specific compatibility settings
+- `plugins/` — local Noctalia plugins (Luau), registered as a path source in the Noctalia config; one directory per plugin named after the id suffix
 - `themes/` — tracked static palettes plus ignored `current`/`generated` runtime state
 - `wallpapers/` — tracked defaults; personal wallpapers may live in `~/Media/Pictures/Wallpapers`
 - `bin/` — small user-facing management commands

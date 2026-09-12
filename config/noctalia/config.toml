@@ -28,6 +28,30 @@ enable_community_templates = false
 [shell.panel]
 transparency_mode = "soft"
 
+# Local plugins live in this repository (plugins/<name>/plugin.toml).
+# Declaring any source replaces Noctalia's defaults, so the two store sources
+# are listed here as well.
+[plugins]
+enabled = ["fool/dashboard"]
+
+[[plugins.source]]
+name = "niri-desktop"
+kind = "path"
+location = "~/Projects/niri-desktop/plugins"
+enabled = true
+
+[[plugins.source]]
+name = "official"
+kind = "git"
+location = "https://github.com/noctalia-dev/official-plugins"
+enabled = true
+
+[[plugins.source]]
+name = "community"
+kind = "git"
+location = "https://github.com/noctalia-dev/community-plugins"
+enabled = true
+
 # Dashboard: push the pointer into the top-right corner to drop it down.
 # (Niri's own top-left hot corner opens the overview.)
 [hot_corners]
@@ -154,10 +178,10 @@ bands = 14
 color_1 = "primary"
 color_2 = "tertiary"
 
-# --- dashboard strip: the card itself ---
+# --- dashboard strip: the card itself (plugins/dashboard: opens on hover) ---
 
 [widget.dashboard]
-type = "control-center"
+type = "fool/dashboard:button"
 capsule = true
 capsule_fill = "primary"
 capsule_foreground = "on_primary"

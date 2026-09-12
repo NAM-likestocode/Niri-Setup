@@ -31,6 +31,8 @@ config/
 └── theme/                  # palette-to-component templates and renderer config
 data/
 └── applications/           # per-user app launch overrides, including stable VLC on XWayland
+plugins/
+└── dashboard/              # Noctalia plugin: strip button that opens the dashboard on hover
 themes/
 ├── current                 # runtime selector; ignored by Git
 ├── generated/              # current wallpaper palette; ignored by Git
@@ -51,6 +53,24 @@ return to the tracked configuration. Validate edits with `noctalia config valida
 Noctalia locks the session before suspend on its own, and idle actions respect
 apps that inhibit idle (video playback). Toggle idle inhibition manually with the
 caffeine control in the control center.
+
+### Bars and the dashboard
+
+The left rail is the main bar. A second, invisible strip hides at the top edge and
+slides down when the pointer touches it: now-playing on the left, CPU/RAM/temp/disk
+and tools on the right, and a dashboard button in the middle. The dashboard is
+Noctalia's control center anchored to that strip (`panel_anchor_bar = "top"`), so
+it drops down from the top of the screen with the user card, media, clock, quick
+toggles, and tabs for system graphs, network, calendar, and more.
+
+Open it by hovering the strip's centre button, pushing the pointer into the
+top-right corner, clicking any empty part of the strip, or `Super+N`. It stays open
+until you click elsewhere or press Escape.
+
+The hover behaviour comes from the small `fool/dashboard` plugin in `plugins/`
+(built-in bar widgets only react to clicks). The repository's `plugins/` directory is
+registered as a local plugin source in `config/noctalia/config.toml`; edits to the
+Luau script hot-reload.
 
 ## Wallpaper-driven themes
 

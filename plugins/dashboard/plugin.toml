@@ -1,0 +1,11 @@
+id          = "fool/dashboard"
+name        = "Dashboard button"
+version     = "1.0.0"
+plugin_api  = 24
+author      = "fool"
+icon        = "layout-dashboard"
+description = "Bar button that opens the control center when hovered, not only when clicked."
+
+[[widget]]
+id    = "button"
+entry = "widget.luau"

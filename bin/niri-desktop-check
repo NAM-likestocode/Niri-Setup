@@ -21,6 +21,7 @@ for path in [
     root / "config/yazi/keymap.toml",
     root / "config/yazi/package.toml",
     root / "themes/current/alacritty.toml",
+    *sorted((root / "plugins").glob("*/plugin.toml")),
 ]:
     with path.open("rb") as handle:
         tomllib.load(handle)
