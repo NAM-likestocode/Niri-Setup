@@ -25,52 +25,135 @@ enable_community_templates = false
 [shell.panel]
 transparency_mode = "soft"
 
-# Floating vertical rail on the left: icons only, status and actions grouped
-# into pills, privacy indicators appear only while something is capturing.
-# No media widget: Firefox keeps an idle MPRIS player registered whenever it is
-# open, which would pin a "no media" icon to the bar. Media lives in the
-# control center (Super+N) and on the media keys instead.
+[bar]
+order = ["default", "top"]
+
+# Left rail: the bar itself is invisible; each group of widgets floats as its
+# own island. Icons only; hover for details. Privacy indicators appear only
+# while something is capturing.
 [bar.default]
 position = "left"
 thickness = 48
 margin_edge = 8
 margin_ends = 8
-radius = 16
-concave_edge_corners = false
-background_opacity = 0.82
-shadow = true
-padding = 10
-widget_spacing = 8
+background_opacity = 0.0
+shadow = false
+padding = 0
+widget_spacing = 10
 capsule_fill = "surface_variant"
-capsule_opacity = 0.9
-start = ["launcher", "clock"]
-center = ["workspaces", "privacy"]
+capsule_opacity = 0.92
+start = ["group:top"]
+center = ["group:workspaces"]
 end = ["group:status", "group:actions"]
 
 [[bar.default.capsule_group]]
+id = "top"
+members = ["launcher", "clock"]
+padding = 8
+widget_spacing = 10
+opacity = 0.92
+
+[[bar.default.capsule_group]]
+id = "workspaces"
+members = ["workspaces", "privacy"]
+padding = 8
+widget_spacing = 10
+opacity = 0.92
+
+[[bar.default.capsule_group]]
 id = "status"
-members = ["tray", "network", "bluetooth", "volume", "brightness", "battery"]
+members = ["network", "bluetooth", "volume", "brightness", "battery"]
 padding = 8
 widget_spacing = 12
-opacity = 0.9
+opacity = 0.92
 
 [[bar.default.capsule_group]]
 id = "actions"
 members = ["notifications", "control-center", "session"]
 padding = 8
 widget_spacing = 12
-opacity = 0.9
+opacity = 0.92
+
+# Top drop-down: hidden until the pointer touches the top screen edge, then
+# slides down as a centred island with date/time, media, system load, and
+# tools. Media stays here rather than on the rail because Firefox keeps an
+# idle player registered whenever it is open.
+[bar.top]
+position = "top"
+auto_hide = true
+show_on_workspace_switch = false
+reserve_space = false
+thickness = 52
+margin_edge = 8
+margin_ends = 320
+radius = 18
+concave_edge_corners = false
+background_opacity = 0.9
+shadow = true
+padding = 14
+widget_spacing = 10
+capsule_fill = "surface_variant"
+capsule_opacity = 0.9
+start = ["group:time"]
+center = ["media"]
+end = ["group:system", "group:tools"]
+
+[[bar.top.capsule_group]]
+id = "time"
+members = ["clock-top", "date"]
+padding = 10
+widget_spacing = 12
+
+[[bar.top.capsule_group]]
+id = "system"
+members = ["cpu", "ram", "temp"]
+padding = 10
+widget_spacing = 14
+
+[[bar.top.capsule_group]]
+id = "tools"
+members = ["tray", "caffeine", "screenshot", "clipboard", "wallpaper", "settings"]
+padding = 10
+widget_spacing = 14
 
 [widget.launcher]
-capsule = true
-capsule_fill = "primary"
-capsule_foreground = "on_primary"
-capsule_padding = 8
+color = "primary"
 
 [widget.clock]
 vertical_format = "{:%H\n%M}"
 tooltip_format = "{:%A, %d %B %Y}"
 font_weight = 700
+
+[widget.clock-top]
+type = "clock"
+format = "{:%H:%M}"
+tooltip_format = "{:%A, %d %B %Y}"
+font_weight = 700
+font_scale = 1.15
+
+[widget.date]
+type = "clock"
+format = "{:%a %d %b}"
+color = "secondary"
+
+[widget.media]
+hide_when_no_media = true
+art_size = 24
+max_length = 280
+title_scroll = "on_hover"
+
+[widget.cpu]
+type = "sysmon"
+stat = "cpu_usage"
+
+[widget.ram]
+type = "sysmon"
+stat = "ram_pct"
+
+[widget.temp]
+type = "sysmon"
+stat = "cpu_temp"
+visualization = "none"
 
 [widget.workspaces]
 style = "focus_hint"
