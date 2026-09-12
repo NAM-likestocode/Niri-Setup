@@ -17,6 +17,8 @@ binds {
     Ctrl+Print hotkey-overlay-title="Screenshot Screen" { screenshot-screen; }
     Alt+Print hotkey-overlay-title="Screenshot Window" { screenshot-window; }
     Mod+S hotkey-overlay-title="Interactive Screenshot" { screenshot; }
+    Mod+Shift+S hotkey-overlay-title="Screenshot with Annotation" { spawn "niri-screenshot" "region"; }
+    Mod+Shift+D hotkey-overlay-title="Toggle Do Not Disturb" { spawn "niri-dnd" "toggle"; }
 
     Mod+Alt+W hotkey-overlay-title="Validate and Reload Desktop" { spawn "niri-desktop-reload"; }
     Mod+Shift+P hotkey-overlay-title="Power Off Monitors" { power-off-monitors; }

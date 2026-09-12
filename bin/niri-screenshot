@@ -1,0 +1,44 @@
+#!/usr/bin/env bash
+# Screenshot with annotation. Niri's built-in `screenshot` action stays the
+# primary capture path; this adds an editing step (arrows, boxes, blur, text).
+#
+#   niri-screenshot region     select a region, then annotate   (default)
+#   niri-screenshot screen     capture the focused output, then annotate
+#   niri-screenshot clipboard  annotate the image already in the clipboard
+set -euo pipefail
+
+shots_dir=${NIRI_SCREENSHOT_DIR:-${XDG_PICTURES_DIR:-$HOME/Media/Pictures}/Screenshots}
+mkdir -p "$shots_dir"
+target="$shots_dir/$(date +%Y-%m-%d_%H-%M-%S).png"
+
+annotate() {
+    # satty reads the capture on stdin and both saves and copies the result.
+    satty --filename - \
+        --output-filename "$target" \
+        --early-exit all \
+        --copy-command wl-copy \
+        --initial-tool arrow
+}
+
+focused_output() {
+    niri msg --json focused-output | jq -r '.name'
+}
+
+case "${1:-region}" in
+region)
+    region=$(slurp -d) || exit 0
+    grim -g "$region" - | annotate
+    ;;
+screen)
+    grim -o "$(focused_output)" - | annotate
+    ;;
+clipboard)
+    wl-paste --type image | annotate
+    ;;
+*)
+    printf 'usage: %s [region|screen|clipboard]\n' "${0##*/}" >&2
+    exit 64
+    ;;
+esac
+
+[[ -f "$target" ]] && notify-send -i "$target" 'Screenshot saved' "${target/#$HOME/\~}"

@@ -8,11 +8,14 @@ An original, modular Arch Linux desktop inspired by the clean Saatvik Niri setup
 - **Bar:** Waybar, slim vertical edge rail
 - **Primary terminal:** Kitty
 - **Fallback terminal:** Alacritty
+- **File manager:** Yazi
 - **Launcher:** Fuzzel
 - **Notifications:** Mako
 - **Wallpaper:** awww
 - **Wallpaper palette:** `wallpaper-palette` (local reusable tool)
 - **Lock screen:** swaylock
+- **Clipboard history:** cliphist, picked through Fuzzel
+- **Screenshot annotation:** satty, on top of Niri's native capture
 
 All pieces are independent. Updating or replacing one component should not require rewriting the rest.
 
@@ -28,10 +31,13 @@ config/
 ├── waybar/                 # bar placement, modules, and component styling
 ├── kitty/                  # primary terminal behavior and keybindings
 ├── alacritty/              # fallback terminal behavior
+├── yazi/                   # terminal file manager and USB mount manager
 ├── fuzzel/                 # launcher behavior
 ├── mako/                   # notification behavior
 ├── swaylock/               # lock-screen theme link
 └── theme/                  # palette-to-component templates and renderer config
+data/
+└── applications/           # per-user app launch overrides, including stable VLC on XWayland
 themes/
 ├── current                 # runtime selector; ignored by Git
 ├── generated/              # current wallpaper palette; ignored by Git
@@ -40,7 +46,7 @@ wallpapers/                 # tracked default wallpapers
 bin/                        # activate, validate, reload, wallpaper, and theme tools
 ```
 
-The active component directories under `~/.config` are symlinks into this repository. Original configs are backed up under `~/.local/state/niri-desktop/backups/`.
+The active component directories under `~/.config` and app overrides under `~/.local/share/applications` are symlinks into this repository. Original files are backed up under `~/.local/state/niri-desktop/backups/`.
 
 ## Wallpaper-driven themes
 
@@ -70,12 +76,38 @@ All managed components, including existing Kitty windows, reload automatically.
 
 Save downloaded images under `~/Media/Pictures/Wallpapers`; they appear in `niri-wallpaper` automatically.
 
+## Clipboard, screenshots, and notifications
+
+**Clipboard history** is stored by `cliphist` through two `wl-paste` watchers started
+with the session, and picked with Fuzzel on `Super+Shift+V`. Text and images are both
+kept. `niri-clipboard delete` removes a single entry and `niri-clipboard wipe` clears
+everything.
+
+**Screenshots** keep Niri's native capture as the primary path (`Super+S`, `Print`).
+`Super+Shift+S` adds an annotation step: select a region, mark it up in satty, then
+save and copy. Images land in `~/Media/Pictures/Screenshots`; override the location
+with `NIRI_SCREENSHOT_DIR`.
+
+**Do not disturb** is a Mako mode that hides notifications entirely. Toggle it with
+`Super+Shift+D` or the Waybar bell icon. The icon turns amber while notifications are
+silenced.
+
+**Idle behavior** defers while media is playing. Swayidle calls `niri-idle-lock`
+instead of `swaylock` directly, so a video or music keeps the screen alive; the
+pending lock runs once playback stops. Detection uses MPRIS status and, as a
+fallback, whether any audio sink is actually running. Tune the poll interval with
+`NIRI_IDLE_POLL` and the deferral ceiling with `NIRI_IDLE_MAX_WAIT`.
+
 ## Everyday commands
 
 ```bash
 niri-desktop-check      # validate files without changing the session
 niri-desktop-reload     # validate, then reload Niri/Waybar/Mako
 niri-session-menu       # lock, suspend, log out, reboot, or power off
+niri-clipboard          # pick from clipboard history (also: watch/delete/wipe)
+niri-screenshot         # capture a region and annotate it (also: screen/clipboard)
+niri-dnd                # toggle do-not-disturb (also: status, for Waybar)
+niri-idle-lock          # idle action that waits for media playback to finish
 ```
 
 ## Main keybinds
@@ -85,10 +117,14 @@ niri-session-menu       # lock, suspend, log out, reboot, or power off
 - `Super+Shift+Enter` — Alacritty fallback
 - `Super+D` — application launcher
 - `Super+B` — browser
-- `Super+E` — file manager
+- `Super+E` — Yazi file manager (`M` opens the USB mount manager)
 - `Super+W` — wallpaper selector
 - `Super+Shift+W` — curated wallpaper sources
 - `Super+Shift+E` — session menu
+- `Super+Shift+V` — clipboard history
+- `Super+S` — interactive screenshot
+- `Super+Shift+S` — screenshot with annotation
+- `Super+Shift+D` — toggle do-not-disturb
 - `Super+Alt+L` — lock
 - `Super+Alt+W` — validate and reload desktop config
 

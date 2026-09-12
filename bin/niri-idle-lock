@@ -1,0 +1,57 @@
+#!/usr/bin/env bash
+# Idle action that waits for media playback to finish first.
+#
+# Swayidle fires this instead of calling swaylock directly, so watching a video
+# or listening to music does not lock the screen mid-playback. Once playback
+# stops, the pending action runs.
+#
+#   niri-idle-lock lock       lock the session when media is idle
+#   niri-idle-lock monitors   power off monitors when media is idle
+#   niri-idle-lock busy       exit 0 if media is currently playing (for testing)
+set -euo pipefail
+
+poll_seconds=${NIRI_IDLE_POLL:-30}
+max_wait_seconds=${NIRI_IDLE_MAX_WAIT:-14400}   # give up deferring after 4h
+
+# A player reports Playing (covers video and music that expose MPRIS).
+player_active() {
+    command -v playerctl >/dev/null || return 1
+    playerctl --all-players status 2>/dev/null | grep -qx 'Playing'
+}
+
+# An audio sink is actually running (covers apps without MPRIS, e.g. calls).
+sink_active() {
+    command -v pactl >/dev/null || return 1
+    # RUNNING appears only while a stream is being fed to the sink.
+    pactl list short sinks 2>/dev/null | grep -q 'RUNNING'
+}
+
+media_active() {
+    player_active || sink_active
+}
+
+wait_for_idle_media() {
+    local waited=0
+    while media_active && ((waited < max_wait_seconds)); do
+        sleep "$poll_seconds"
+        waited=$((waited + poll_seconds))
+    done
+}
+
+case "${1:-lock}" in
+lock)
+    wait_for_idle_media
+    pgrep -x swaylock >/dev/null || swaylock -f
+    ;;
+monitors)
+    wait_for_idle_media
+    niri msg action power-off-monitors
+    ;;
+busy)
+    media_active
+    ;;
+*)
+    printf 'usage: %s [lock|monitors|busy]\n' "${0##*/}" >&2
+    exit 64
+    ;;
+esac

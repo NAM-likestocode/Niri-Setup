@@ -14,6 +14,12 @@ window-rule {
     open-floating true
 }
 
+// Keep VLC's main window at full workspace height while preserving its normal column width.
+window-rule {
+    match app-id=r#"^vlc$"# title=r#".*VLC media player$"#
+    default-window-height { proportion 1.0; }
+}
+
 // File choosers and short-lived utility dialogs should not become full columns.
 window-rule {
     match app-id=r#"^(org\.gtk\.FileChooserDialog|zenity)$"#

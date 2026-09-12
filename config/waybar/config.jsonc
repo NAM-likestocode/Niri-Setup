@@ -33,6 +33,7 @@
     "group/audio",
     "group/brightness",
     "battery",
+    "custom/dnd",
     "custom/help",
     "custom/session"
   ]

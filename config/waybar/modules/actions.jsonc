@@ -22,6 +22,15 @@
     "sort-by-number": true,
     "on-click": "activate"
   },
+  "custom/dnd": {
+    "format": "{}",
+    "return-type": "json",
+    "exec": "niri-dnd status",
+    "interval": 5,
+    "signal": 9,
+    "on-click": "niri-dnd toggle; pkill -RTMIN+9 waybar",
+    "tooltip": true
+  },
   "custom/help": {
     "format": "󰋖",
     "tooltip": true,

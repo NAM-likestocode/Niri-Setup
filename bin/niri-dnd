@@ -1,0 +1,37 @@
+#!/usr/bin/env bash
+# Do-not-disturb toggle for Mako, with a Waybar-friendly status output.
+#
+#   niri-dnd toggle    turn do-not-disturb on or off
+#   niri-dnd status    print Waybar JSON describing the current state
+set -euo pipefail
+
+mode='do-not-disturb'
+
+enabled() {
+    makoctl mode 2>/dev/null | grep -qx "$mode"
+}
+
+case "${1:-toggle}" in
+toggle)
+    if enabled; then
+        makoctl mode -r "$mode" >/dev/null
+        notify-send -a niri-dnd -i bell 'Notifications on' 'Do not disturb disabled'
+    else
+        # Show the confirmation before silencing, otherwise it is suppressed.
+        notify-send -a niri-dnd -i bell-disabled 'Do not disturb' 'Notifications silenced'
+        sleep 0.2
+        makoctl mode -a "$mode" >/dev/null
+    fi
+    ;;
+status)
+    if enabled; then
+        printf '{"text":"󰂛","tooltip":"Do not disturb is ON · click to allow notifications","class":"dnd-on","alt":"on"}\n'
+    else
+        printf '{"text":"󰂚","tooltip":"Notifications are on · click to silence","class":"dnd-off","alt":"off"}\n'
+    fi
+    ;;
+*)
+    printf 'usage: %s [toggle|status]\n' "${0##*/}" >&2
+    exit 64
+    ;;
+esac

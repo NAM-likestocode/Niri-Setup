@@ -24,3 +24,8 @@ include=~/Projects/niri-desktop/themes/current/mako.conf
 [urgency=high]
 default-timeout=0
 border-color=#f7768e
+
+# Do not disturb: hide everything while the mode is active. Toggle it with
+# Mod+Shift+D or the Waybar bell icon (see bin/niri-dnd).
+[mode=do-not-disturb]
+invisible=1

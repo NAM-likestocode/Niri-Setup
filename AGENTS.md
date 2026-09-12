@@ -23,10 +23,12 @@ This repository is the source of truth for the user's Niri desktop configuration
 - `config/waybar/` — bar layout, modules, and CSS
 - `config/kitty/` — primary terminal behavior and theme include
 - `config/alacritty/` — fallback terminal behavior and theme include
+- `config/yazi/` — terminal file manager configuration and managed plugins
 - `config/theme/` — palette renderer configuration and component templates
 - `config/fuzzel/` — launcher behavior; colors come from the active theme
 - `config/mako/` — notification behavior; colors come from the active theme
 - `config/swaylock/` — lock-screen config linked from the active theme
+- `data/applications/` — per-user desktop entry overrides for app-specific compatibility settings
 - `themes/` — tracked static palettes plus ignored `current`/`generated` runtime state
 - `wallpapers/` — tracked defaults; personal wallpapers may live in `~/Media/Pictures/Wallpapers`
 - `bin/` — small user-facing management commands

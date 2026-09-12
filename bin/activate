@@ -3,6 +3,7 @@ set -euo pipefail
 
 ROOT=$(cd -- "$(dirname -- "$(readlink -f -- "${BASH_SOURCE[0]}")")/.." && pwd)
 CONFIG_HOME=${XDG_CONFIG_HOME:-$HOME/.config}
+DATA_HOME=${XDG_DATA_HOME:-$HOME/.local/share}
 STATE_HOME=${XDG_STATE_HOME:-$HOME/.local/state}
 STAMP=$(date +%Y%m%d-%H%M%S)
 BACKUP=$STATE_HOME/niri-desktop/backups/$STAMP
@@ -13,7 +14,7 @@ if [[ ! -L "$ROOT/themes/current" || ! -e "$ROOT/themes/current" ]]; then
 fi
 
 "$ROOT/bin/niri-desktop-check"
-mkdir -p "$CONFIG_HOME" "$HOME/.local/bin" "$HOME/Media/Pictures/Screenshots" "$HOME/Media/Pictures/Wallpapers"
+mkdir -p "$CONFIG_HOME" "$DATA_HOME/applications" "$HOME/.local/bin" "$HOME/Media/Pictures/Screenshots" "$HOME/Media/Pictures/Wallpapers"
 
 link_with_backup() {
     local source=$1 target=$2 relative_backup=$3
@@ -28,12 +29,15 @@ link_with_backup() {
     printf 'Linked %s -> %s\n' "$target" "$source"
 }
 
-for name in niri waybar kitty alacritty fuzzel mako swaylock; do
+for name in niri waybar kitty alacritty fuzzel mako swaylock yazi; do
     link_with_backup "$ROOT/config/$name" "$CONFIG_HOME/$name" "config/$name"
 done
-for name in niri-desktop-check niri-desktop-reload niri-wallpaper niri-session-menu niri-theme niri-auto-theme; do
+for name in niri-desktop-check niri-desktop-reload niri-wallpaper niri-session-menu niri-theme niri-auto-theme \
+    niri-clipboard niri-screenshot niri-dnd niri-idle-lock; do
     link_with_backup "$ROOT/bin/$name" "$HOME/.local/bin/$name" "bin/$name"
 done
+link_with_backup "$ROOT/data/applications/vlc.desktop" "$DATA_HOME/applications/vlc.desktop" "data/applications/vlc.desktop"
+update-desktop-database "$DATA_HOME/applications"
 
 if [[ -d "$BACKUP" ]]; then
     printf 'Previous files backed up to %s\n' "$BACKUP"

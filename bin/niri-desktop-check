@@ -27,6 +27,8 @@ root = pathlib.Path(sys.argv[1])
 for path in [
     root / "config/theme/config.toml",
     root / "config/alacritty/alacritty.toml",
+    root / "config/yazi/keymap.toml",
+    root / "config/yazi/package.toml",
     root / "themes/current/alacritty.toml",
 ]:
     with path.open("rb") as handle:
@@ -41,6 +43,9 @@ PY
 printf 'Checking Fuzzel...\n'
 fuzzel --check-config --config "$ROOT/config/fuzzel/fuzzel.ini"
 
+printf 'Checking desktop entries...\n'
+desktop-file-validate "$ROOT/data/applications/vlc.desktop"
+
 printf 'Checking scripts...\n'
 for script in "$ROOT"/bin/*; do
     [[ -f "$script" ]] || continue
@@ -50,7 +55,7 @@ for script in "$ROOT"/bin/*; do
     esac
 done
 
-for command in niri waybar kitty alacritty fuzzel mako swaylock awww awww-daemon wallpaper-palette; do
+for command in niri waybar kitty alacritty fuzzel mako swaylock awww awww-daemon wallpaper-palette yazi ya udisksctl lsblk eject desktop-file-validate update-desktop-database; do
     command -v "$command" >/dev/null || { printf 'Missing command: %s\n' "$command" >&2; exit 1; }
 done
 
