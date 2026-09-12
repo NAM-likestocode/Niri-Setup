@@ -6,6 +6,9 @@
 # over these values. Run `noctalia config validate` after editing.
 
 [shell]
+# Panels opened by keybind, IPC, or hot corner hang from the top bar, so the
+# dashboard (control center) drops down from the top of the screen.
+panel_anchor_bar = "top"
 font_family = "JetBrainsMono Nerd Font"
 polkit_agent = true
 setup_wizard_enabled = false
@@ -24,6 +27,22 @@ enable_community_templates = false
 
 [shell.panel]
 transparency_mode = "soft"
+
+# Dashboard: push the pointer into the top-right corner to drop it down.
+# (Niri's own top-left hot corner opens the overview.)
+[hot_corners]
+enabled = true
+delay_ms = 150
+
+[hot_corners.top_right]
+action = "control-center"
+
+# The control center is the dashboard card: user, media, clock, weather,
+# quick toggles, and tabs for media, system graphs, calendar, and more.
+[control_center]
+width = 900
+sidebar = "full"
+show_shortcut_labels = false
 
 [bar]
 order = ["default", "top"]
@@ -62,11 +81,11 @@ padding = 8
 widget_spacing = 12
 opacity = 0.9
 
-# Dashboard strip, modelled on Caelestia's hover dashboard: hidden until the
-# pointer touches the top screen edge, then slides down as a centred island.
-# Left: now playing. Centre: one-click toggles. Right: performance and tools.
-# Media lives here rather than on the rail because Firefox keeps an idle
-# player registered whenever it is open.
+# Dashboard handle: hidden until the pointer touches the top screen edge,
+# then slides down as a centred strip. Clicking it (or its centre button)
+# drops the dashboard card down beneath it. Left: now playing. Right:
+# performance and tools. Media lives here rather than on the rail because
+# Firefox keeps an idle player registered whenever it is open.
 [bar.top]
 position = "top"
 auto_hide = true
@@ -84,20 +103,17 @@ widget_spacing = 10
 capsule_fill = "surface_variant"
 capsule_opacity = 0.9
 start = ["group:media"]
-center = ["group:toggles"]
+center = ["dashboard"]
 end = ["group:system", "group:tools"]
+
+[bar.top.dead_zone.actions]
+left = "panel-toggle control-center"
 
 [[bar.top.capsule_group]]
 id = "media"
 members = ["media", "visualizer"]
 padding = 10
 widget_spacing = 12
-
-[[bar.top.capsule_group]]
-id = "toggles"
-members = ["wifi-toggle", "bluetooth-toggle", "dnd-toggle", "nightlight", "caffeine", "power_profile"]
-padding = 10
-widget_spacing = 16
 
 [[bar.top.capsule_group]]
 id = "system"
@@ -137,33 +153,14 @@ bands = 14
 color_1 = "primary"
 color_2 = "tertiary"
 
-# --- dashboard strip: toggles (left click toggles, right click opens the tab) ---
+# --- dashboard strip: the card itself ---
 
-[widget.wifi-toggle]
-type = "network"
-show_label = false
-vpn_status = "hidden"
-
-[widget.wifi-toggle.actions]
-left = "wifi-toggle"
-right = "panel-toggle control-center network"
-
-[widget.bluetooth-toggle]
-type = "bluetooth"
-
-[widget.bluetooth-toggle.actions]
-left = "bluetooth-toggle"
-right = "panel-toggle control-center bluetooth"
-
-[widget.dnd-toggle]
-type = "notifications"
-
-[widget.dnd-toggle.actions]
-left = "notification-dnd-toggle"
-right = "panel-toggle control-center notifications"
-
-[widget.power_profile.actions]
-right = "panel-toggle control-center power"
+[widget.dashboard]
+type = "control-center"
+capsule = true
+capsule_fill = "primary"
+capsule_foreground = "on_primary"
+capsule_padding = 10
 
 # --- dashboard strip: performance (click any stat for the full system tab) ---
 
