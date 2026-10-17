@@ -1,0 +1,5 @@
+# Hidden from the app launcher: reachable from Tor Browser itself
+[Desktop Entry]
+Type=Application
+Name=Tor Browser Launcher Settings
+NoDisplay=true

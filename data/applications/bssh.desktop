@@ -1,0 +1,5 @@
+# Hidden from the app launcher: pulled in by avahi, not a user app
+[Desktop Entry]
+Type=Application
+Name=Avahi SSH Server Browser
+NoDisplay=true

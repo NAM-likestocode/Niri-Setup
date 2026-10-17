@@ -1,0 +1,516 @@
+#!/usr/bin/env python3
+"""niri-wallpicker: a coverflow strip of wallpaper thumbnails over the desktop.
+
+A transparent full-screen layer surface (gtk4-layer-shell) draws one row of
+tall portrait thumbnails across the middle of the screen: the selected one
+biggest, the rest shrinking towards both edges. Nothing else is drawn except an
+optional dim over the desktop, so the strip floats over whatever is on screen.
+
+    ← → / h l / wheel   browse           Enter / Space / click selected   apply
+    Home / End          first / last     Esc / q / click outside          close
+
+Applying hands the file to Noctalia (`noctalia msg wallpaper-set`), so the
+wallpaper_changed hook (niri-auto-theme) runs exactly as with Noctalia's own
+picker. Running it a second time while open closes it, so one keybind toggles.
+
+Thumbnails (2:5 centre crops) are made once per image with Pillow and cached in
+$XDG_CACHE_HOME/niri-wallpicker/. Highlight colours follow the repository's
+generated wallpaper palette (themes/generated/palette.json) when present.
+
+Usage: niri-wallpicker [--dir DIR] [--dim 0..1] [--label]
+"""
+
+from __future__ import annotations
+
+import argparse
+import ctypes
+import hashlib
+import json
+import math
+import os
+import subprocess
+import sys
+import threading
+import tomllib
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
+# gtk4-layer-shell must be in the process before libwayland-client, or GTK
+# creates a normal window instead of a layer surface (see linking.md in the
+# gtk4-layer-shell docs). Loading it here, before any gi import, does that.
+ctypes.CDLL("libgtk4-layer-shell.so.0", mode=ctypes.RTLD_GLOBAL)
+
+import gi  # noqa: E402
+
+gi.require_version("Gdk", "4.0")
+gi.require_version("Gsk", "4.0")
+gi.require_version("Gtk", "4.0")
+gi.require_version("Graphene", "1.0")
+gi.require_version("Pango", "1.0")
+gi.require_version("Gtk4LayerShell", "1.0")
+from gi.repository import Gdk, Gio, GLib, Graphene, Gsk, Gtk, Pango  # noqa: E402
+from gi.repository import Gtk4LayerShell as LayerShell  # noqa: E402
+
+# ── look ────────────────────────────────────────────────────────────────────
+
+TILE_W, TILE_H = 150.0, 380.0  # selected tile, logical px (2:5 portrait)
+DECAY = 0.86  # size multiplier per step away from the selection
+MIN_SCALE = 0.24  # tiles never shrink below this fraction
+GAP = 10.0  # space between tiles
+RADIUS = 3.0
+SELECTED_BORDER = 2.0
+CURRENT_BORDER = 1.5
+SHADOW = (0.0, 6.0, 0.0, 16.0)  # dx, dy, spread, blur
+THUMB_W, THUMB_H = 320, 800  # cached thumbnail pixels (2× for HiDPI)
+DEFAULT_DIM = 0.25
+SLIDE_TAU_MS = 80.0  # slide time constant; ~4τ to settle
+FADE_MS = 140.0
+
+IMAGE_EXTS = {".jpg", ".jpeg", ".png", ".webp", ".avif", ".bmp", ".tif", ".tiff", ".jxl"}
+
+ROOT = Path(__file__).resolve().parent.parent
+PALETTE = ROOT / "themes" / "generated" / "palette.json"
+CACHE_DIR = Path(os.environ.get("XDG_CACHE_HOME", Path.home() / ".cache")) / "niri-wallpicker"
+
+DEFAULT_COLORS = {"primary": "#96b8d9", "tertiary": "#d6c89a", "text": "#dee6ed", "muted": "#878d94"}
+
+
+# ── helpers ─────────────────────────────────────────────────────────────────
+
+
+def rgba(hex_color: str, alpha: float = 1.0) -> Gdk.RGBA:
+    color = Gdk.RGBA()
+    if not color.parse(hex_color):
+        color.parse("#ffffff")
+    color.alpha = alpha
+    return color
+
+
+def load_colors() -> dict[str, str]:
+    colors = dict(DEFAULT_COLORS)
+    try:
+        data = json.loads(PALETTE.read_text())
+        colors.update({k: v for k, v in data.get("colors", {}).items() if k in colors})
+    except (OSError, ValueError):
+        pass
+    return colors
+
+
+def noctalia_wallpaper_dir() -> Path | None:
+    config = Path(os.environ.get("XDG_CONFIG_HOME", Path.home() / ".config")) / "noctalia" / "config.toml"
+    try:
+        directory = tomllib.loads(config.read_text()).get("wallpaper", {}).get("directory")
+    except (OSError, ValueError):
+        return None
+    return Path(os.path.expanduser(directory)) if directory else None
+
+
+def noctalia_current_wallpaper() -> Path | None:
+    try:
+        out = subprocess.run(["noctalia", "msg", "wallpaper-get"], capture_output=True, text=True, timeout=3)
+    except (OSError, subprocess.TimeoutExpired):
+        return None
+    path = out.stdout.strip()
+    if out.returncode != 0 or not path or path.startswith("color:"):
+        return None
+    return Path(path).resolve()
+
+
+def list_wallpapers(directory: Path) -> list[Path]:
+    try:
+        entries = [p for p in directory.iterdir() if p.is_file() and p.suffix.lower() in IMAGE_EXTS]
+    except OSError:
+        return []
+    return sorted(entries, key=lambda p: p.name.lower())
+
+
+def thumb_path_for(source: Path) -> Path:
+    stat = source.stat()
+    key = f"{source}\n{stat.st_size}\n{stat.st_mtime_ns}\n{THUMB_W}x{THUMB_H}"
+    return CACHE_DIR / (hashlib.sha1(key.encode()).hexdigest() + ".jpg")
+
+
+def make_thumb(source: Path, dest: Path) -> bool:
+    from PIL import Image, ImageOps
+
+    try:
+        with Image.open(source) as img:
+            img = ImageOps.exif_transpose(img)
+            img = ImageOps.fit(img, (THUMB_W, THUMB_H), Image.Resampling.LANCZOS, centering=(0.5, 0.5))
+            img = img.convert("RGB")
+            tmp = dest.with_suffix(".tmp.jpg")
+            img.save(tmp, "JPEG", quality=88, optimize=True)
+            os.replace(tmp, dest)
+        return True
+    except Exception as exc:  # noqa: BLE001 - any decode failure just leaves a placeholder tile
+        print(f"niri-wallpicker: thumbnail failed for {source.name}: {exc}", file=sys.stderr)
+        return False
+
+
+# ── the strip widget ────────────────────────────────────────────────────────
+
+
+class Strip(Gtk.Widget):
+    """Draws the whole overlay: dim, tiles, and the caption."""
+
+    def __init__(self, app: "Picker") -> None:
+        super().__init__()
+        self.app = app
+        self.set_hexpand(True)
+        self.set_vexpand(True)
+        self.set_focusable(True)
+        self.hit_rects: list[tuple[int, float, float, float, float]] = []
+        self.pos = float(app.selected)
+        self.fade = 0.0
+        self._last_frame_us: int | None = None
+        self._ticking = False
+        self.start_tick()
+
+        scroll = Gtk.EventControllerScroll.new(Gtk.EventControllerScrollFlags.BOTH_AXES)
+        scroll.connect("scroll", self.on_scroll)
+        self.add_controller(scroll)
+        self._scroll_acc = 0.0
+
+        click = Gtk.GestureClick.new()
+        click.set_button(0)
+        click.connect("released", self.on_click)
+        self.add_controller(click)
+
+    # animation -------------------------------------------------------------
+
+    def start_tick(self) -> None:
+        if not self._ticking:
+            self._ticking = True
+            self._last_frame_us = None
+            self.add_tick_callback(self._tick)
+
+    def _tick(self, _widget: Gtk.Widget, clock: Gdk.FrameClock) -> bool:
+        now = clock.get_frame_time()
+        dt_ms = 16.0 if self._last_frame_us is None else max(0.0, (now - self._last_frame_us) / 1000.0)
+        self._last_frame_us = now
+
+        settled = True
+        if self.fade < 1.0:
+            self.fade = min(1.0, self.fade + dt_ms / FADE_MS)
+            settled = False
+
+        target = float(self.app.selected)
+        diff = target - self.pos
+        if abs(diff) > 0.0015:
+            self.pos += diff * (1.0 - math.exp(-dt_ms / SLIDE_TAU_MS))
+            settled = False
+        else:
+            self.pos = target
+
+        self.queue_draw()
+        if settled:
+            self._ticking = False
+            return GLib.SOURCE_REMOVE
+        return GLib.SOURCE_CONTINUE
+
+    # input -----------------------------------------------------------------
+
+    def on_scroll(self, controller: Gtk.EventControllerScroll, dx: float, dy: float) -> bool:
+        delta = dx if abs(dx) > abs(dy) else dy
+        threshold = 48.0 if controller.get_unit() == Gdk.ScrollUnit.SURFACE else 1.0
+        self._scroll_acc += delta
+        steps = 0
+        while self._scroll_acc >= threshold:
+            self._scroll_acc -= threshold
+            steps += 1
+        while self._scroll_acc <= -threshold:
+            self._scroll_acc += threshold
+            steps -= 1
+        if steps:
+            self.app.select(self.app.selected + steps)
+        return True
+
+    def on_click(self, gesture: Gtk.GestureClick, _n_press: int, x: float, y: float) -> None:
+        if gesture.get_current_button() not in (1, 0):
+            return
+        for index, x0, y0, x1, y1 in self.hit_rects:
+            if x0 <= x <= x1 and y0 <= y <= y1:
+                if index == self.app.selected:
+                    self.app.apply()
+                else:
+                    self.app.select(index)
+                return
+        self.app.quit()
+
+    # layout ----------------------------------------------------------------
+
+    @staticmethod
+    def _size(distance: float) -> tuple[float, float]:
+        scale = max(MIN_SCALE, DECAY**distance)
+        return TILE_W * scale, TILE_H * scale
+
+    def _layout(self, centre: int, width: float) -> dict[int, tuple[float, float, float]]:
+        """Tile centre-x, width, height for every tile when `centre` is selected."""
+        out: dict[int, tuple[float, float, float]] = {}
+        cx = width / 2.0
+        tw, th = self._size(0)
+        out[centre] = (cx, tw, th)
+        for direction in (1, -1):
+            x, prev_w, i = cx, tw, centre
+            while True:
+                i += direction
+                nw, nh = self._size(abs(i - centre))
+                x += direction * (prev_w / 2.0 + GAP + nw / 2.0)
+                if x + nw / 2.0 < 0 or x - nw / 2.0 > width or abs(i - centre) > 120:
+                    break
+                out[i] = (x, nw, nh)
+                prev_w = nw
+        return out
+
+    def _tiles(self, width: float) -> list[tuple[int, float, float, float]]:
+        n = len(self.app.items)
+        if n == 0:
+            return []
+        c = math.floor(self.pos)
+        f = self.pos - c
+        a = self._layout(c, width)
+        b = self._layout(c + 1, width) if f > 0 else a
+        tiles = []
+        for i in set(a) | set(b):
+            if not 0 <= i < n:
+                continue
+            if i in a and i in b:
+                xa, wa, ha = a[i]
+                xb, wb, hb = b[i]
+                tiles.append((i, xa + (xb - xa) * f, wa + (wb - wa) * f, ha + (hb - ha) * f))
+            else:
+                x, w, h = a.get(i) or b[i]
+                tiles.append((i, x, w, h))
+        # Draw outermost first so the selected tile ends up on top.
+        tiles.sort(key=lambda t: -abs(t[0] - self.pos))
+        return tiles
+
+    # drawing ---------------------------------------------------------------
+
+    def do_snapshot(self, snap: Gtk.Snapshot) -> None:
+        width, height = float(self.get_width()), float(self.get_height())
+        app = self.app
+        snap.push_opacity(self.fade)
+
+        if app.dim > 0:
+            snap.append_color(rgba("#000000", app.dim), Graphene.Rect().init(0, 0, width, height))
+
+        cy = height / 2.0
+        self.hit_rects = []
+        for index, x, w, h in self._tiles(width):
+            item = app.items[index]
+            x0, y0 = x - w / 2.0, cy - h / 2.0
+            rect = Graphene.Rect().init(x0, y0, w, h)
+            rr = Gsk.RoundedRect()
+            rr.init_from_rect(rect, RADIUS)
+            scale = w / TILE_W
+
+            snap.append_outset_shadow(rr, rgba("#000000", 0.45 * scale), *SHADOW)
+            snap.push_rounded_clip(rr)
+            texture = app.textures.get(index)
+            if texture is not None:
+                snap.append_texture(texture, rect)
+            else:
+                snap.append_color(rgba("#1a1d26", 0.9), rect)
+            # Fade the far tiles a little so the centre stands out.
+            snap.append_color(rgba("#000000", 0.42 * (1.0 - scale)), rect)
+            snap.pop()
+
+            if index == app.selected:
+                border, bw = rgba(app.colors["primary"], 0.95), SELECTED_BORDER
+            elif item == app.current:
+                border, bw = rgba(app.colors["tertiary"], 0.85), CURRENT_BORDER
+            else:
+                border, bw = None, 0.0
+            if border is not None:
+                snap.append_border(rr, [bw] * 4, [border] * 4)
+
+            self.hit_rects.append((index, x0, y0, x0 + w, y0 + h))
+
+        if app.label and app.items:
+            name = app.items[app.selected].stem
+            self._text(snap, name, width / 2.0, cy + TILE_H / 2.0 + 22, "Adwaita Sans 10", app.colors["text"], 0.9)
+        elif not app.items:
+            self._text(snap, f"No images in {app.directory}", width / 2.0, cy, "Adwaita Sans 12", app.colors["text"], 0.9)
+
+        snap.pop()
+
+    def _text(self, snap: Gtk.Snapshot, text: str, cx: float, y: float, font: str, color: str, alpha: float) -> None:
+        layout = self.create_pango_layout(text)
+        layout.set_font_description(Pango.FontDescription(font))
+        _ink, logical = layout.get_pixel_extents()
+        snap.save()
+        snap.translate(Graphene.Point().init(cx - logical.width / 2.0, y))
+        snap.append_color(rgba("#000000", 0.55 * alpha), Graphene.Rect().init(-8, -3, logical.width + 16, logical.height + 6))
+        snap.append_layout(layout, rgba(color, alpha))
+        snap.restore()
+
+
+# ── application ─────────────────────────────────────────────────────────────
+
+
+class Picker(Gtk.Application):
+    def __init__(self, directory: Path, dim: float, label: bool) -> None:
+        super().__init__(application_id="dev.fool.niri-wallpicker", flags=Gio.ApplicationFlags.DEFAULT_FLAGS)
+        self.directory = directory
+        self.dim = dim
+        self.label = label
+        self.colors = load_colors()
+        self.items = list_wallpapers(directory)
+        self.current = noctalia_current_wallpaper()
+        self.selected = 0
+        if self.current is not None:
+            for i, item in enumerate(self.items):
+                if item.resolve() == self.current:
+                    self.selected = i
+                    break
+        self.textures: dict[int, Gdk.Texture] = {}
+        self.window: Gtk.Window | None = None
+        self.strip: Strip | None = None
+        self._pool = ThreadPoolExecutor(max_workers=2)
+        self._applied = False
+
+    # lifecycle -------------------------------------------------------------
+
+    def do_activate(self) -> None:
+        if self.window is not None:
+            # Second launch while open: behave like a toggle.
+            self.quit()
+            return
+
+        css = Gtk.CssProvider()
+        css.load_from_string("window { background: transparent; }")
+        Gtk.StyleContext.add_provider_for_display(Gdk.Display.get_default(), css, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
+
+        win = Gtk.ApplicationWindow(application=self)
+        win.set_decorated(False)
+        LayerShell.init_for_window(win)
+        LayerShell.set_namespace(win, "wallpicker")
+        LayerShell.set_layer(win, LayerShell.Layer.OVERLAY)
+        for edge in (LayerShell.Edge.TOP, LayerShell.Edge.BOTTOM, LayerShell.Edge.LEFT, LayerShell.Edge.RIGHT):
+            LayerShell.set_anchor(win, edge, True)
+        LayerShell.set_exclusive_zone(win, -1)
+        LayerShell.set_keyboard_mode(win, LayerShell.KeyboardMode.EXCLUSIVE)
+
+        self.strip = Strip(self)
+        win.set_child(self.strip)
+
+        keys = Gtk.EventControllerKey.new()
+        keys.connect("key-pressed", self.on_key)
+        win.add_controller(keys)
+
+        self.window = win
+        win.present()
+        self.strip.grab_focus()
+        self._load_thumbs()
+
+    def do_shutdown(self) -> None:
+        self._pool.shutdown(wait=False, cancel_futures=True)
+        Gtk.Application.do_shutdown(self)
+
+    # thumbnails ------------------------------------------------------------
+
+    def _load_thumbs(self) -> None:
+        CACHE_DIR.mkdir(parents=True, exist_ok=True)
+        # Nearest to the selection first, so what is visible fills in first.
+        order = sorted(range(len(self.items)), key=lambda i: abs(i - self.selected))
+        for index in order:
+            source = self.items[index]
+            try:
+                thumb = thumb_path_for(source)
+            except OSError:
+                continue
+            if thumb.exists():
+                self._set_texture(index, thumb)
+            else:
+                self._pool.submit(self._make_thumb_job, index, source, thumb)
+        self._prune_cache()
+
+    def _make_thumb_job(self, index: int, source: Path, thumb: Path) -> None:
+        if make_thumb(source, thumb):
+            GLib.idle_add(self._set_texture, index, thumb)
+
+    def _set_texture(self, index: int, thumb: Path) -> bool:
+        try:
+            self.textures[index] = Gdk.Texture.new_from_filename(str(thumb))
+        except GLib.Error as exc:
+            print(f"niri-wallpicker: cannot load {thumb}: {exc}", file=sys.stderr)
+        if self.strip is not None:
+            self.strip.queue_draw()
+        return GLib.SOURCE_REMOVE
+
+    def _prune_cache(self) -> None:
+        wanted = set()
+        for source in self.items:
+            try:
+                wanted.add(thumb_path_for(source).name)
+            except OSError:
+                pass
+
+        def prune() -> None:
+            for entry in CACHE_DIR.glob("*.jpg"):
+                if entry.name not in wanted:
+                    try:
+                        entry.unlink()
+                    except OSError:
+                        pass
+
+        threading.Thread(target=prune, daemon=True).start()
+
+    # actions ---------------------------------------------------------------
+
+    def select(self, index: int) -> None:
+        if not self.items:
+            return
+        index = max(0, min(len(self.items) - 1, index))
+        if index != self.selected:
+            self.selected = index
+            if self.strip is not None:
+                self.strip.start_tick()
+
+    def apply(self) -> None:
+        if self._applied or not self.items:
+            return
+        self._applied = True
+        path = str(self.items[self.selected])
+        try:
+            subprocess.Popen(["noctalia", "msg", "wallpaper-set", path], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        except OSError as exc:
+            print(f"niri-wallpicker: cannot run noctalia: {exc}", file=sys.stderr)
+        self.quit()
+
+    def on_key(self, _controller: Gtk.EventControllerKey, keyval: int, _keycode: int, _state: Gdk.ModifierType) -> bool:
+        if keyval in (Gdk.KEY_Left, Gdk.KEY_h, Gdk.KEY_KP_Left):
+            self.select(self.selected - 1)
+        elif keyval in (Gdk.KEY_Right, Gdk.KEY_l, Gdk.KEY_KP_Right):
+            self.select(self.selected + 1)
+        elif keyval in (Gdk.KEY_Home, Gdk.KEY_g):
+            self.select(0)
+        elif keyval in (Gdk.KEY_End, Gdk.KEY_G):
+            self.select(len(self.items) - 1)
+        elif keyval in (Gdk.KEY_Return, Gdk.KEY_KP_Enter, Gdk.KEY_space):
+            self.apply()
+        elif keyval in (Gdk.KEY_Escape, Gdk.KEY_q):
+            self.quit()
+        else:
+            return False
+        return True
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description="Coverflow wallpaper picker for niri + Noctalia.")
+    parser.add_argument("--dir", type=Path, help="wallpaper folder (default: Noctalia's [wallpaper] directory)")
+    parser.add_argument("--dim", type=float, default=DEFAULT_DIM, help=f"darken the desktop behind the strip, 0-1 (default {DEFAULT_DIM})")
+    parser.add_argument("--label", action="store_true", help="show the selected file's name under the strip")
+    args = parser.parse_args()
+
+    directory = args.dir or noctalia_wallpaper_dir() or (Path.home() / "Media" / "Pictures" / "Wallpapers")
+    directory = Path(os.path.expanduser(str(directory)))
+    dim = max(0.0, min(1.0, args.dim))
+
+    app = Picker(directory, dim, args.label)
+    return app.run(None)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

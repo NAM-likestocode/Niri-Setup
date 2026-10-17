@@ -26,23 +26,27 @@ for path in [
     with path.open("rb") as handle:
         tomllib.load(handle)
     print(f"  valid: {path.relative_to(root)}")
-for name in ["niri.kdl", "kitty.conf", "alacritty.toml"]:
+for name in ["niri.kdl", "kitty.conf", "alacritty.toml", "fuzzel.ini"]:
     path = root / "themes/current" / name
     if not path.is_file():
         raise SystemExit(f"Active theme is missing: {name}")
 PY
 
 printf 'Checking desktop entries...\n'
-desktop-file-validate "$ROOT/data/applications/vlc.desktop"
+desktop-file-validate "$ROOT"/data/applications/*.desktop
 
 printf 'Checking scripts...\n'
 for script in "$ROOT"/bin/*; do
     [[ -f "$script" ]] || continue
     case "$script" in
-        *.py) PYTHONPYCACHEPREFIX=${TMPDIR:-/tmp}/niri-desktop-pycache python3 -m py_compile "$script" ;;
+        *.py|*niri-wallpicker) PYTHONPYCACHEPREFIX=${TMPDIR:-/tmp}/niri-desktop-pycache python3 -m py_compile "$script" ;;
         *) bash -n "$script" ;;
     esac
 done
+
+printf 'Checking wallpaper picker dependencies...\n'
+python3 -c 'import ctypes, gi, PIL; ctypes.CDLL("libgtk4-layer-shell.so.0"); gi.require_version("Gtk", "4.0")' \
+    || { printf 'niri-wallpicker needs gtk4-layer-shell, python-gobject, and python-pillow.\n' >&2; exit 1; }
 
 for command in niri noctalia kitty alacritty wallpaper-palette yazi ya udisksctl lsblk eject desktop-file-validate update-desktop-database; do
     command -v "$command" >/dev/null || { printf 'Missing command: %s\n' "$command" >&2; exit 1; }

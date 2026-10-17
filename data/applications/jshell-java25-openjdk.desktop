@@ -1,0 +1,5 @@
+# Hidden from the app launcher: JDK developer tool
+[Desktop Entry]
+Type=Application
+Name=OpenJDK Java 25 Shell
+NoDisplay=true

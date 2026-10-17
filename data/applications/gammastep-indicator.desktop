@@ -1,0 +1,5 @@
+# Hidden from the app launcher: Noctalia's night light replaces the tray applet
+[Desktop Entry]
+Type=Application
+Name=Gammastep Indicator
+NoDisplay=true

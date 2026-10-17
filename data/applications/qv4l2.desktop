@@ -1,0 +1,5 @@
+# Hidden from the app launcher: v4l-utils test tool
+[Desktop Entry]
+Type=Application
+Name=Qt V4L2 test Utility
+NoDisplay=true

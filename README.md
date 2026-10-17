@@ -4,12 +4,13 @@ An original, modular Arch Linux desktop inspired by the clean Saatvik Niri setup
 
 ## Stack
 
-- **Compositor:** Niri
-- **Shell:** Noctalia v5 (native C++/OpenGL) — bar, launcher, control center, notifications, lock screen, idle, wallpaper, clipboard history, polkit agent, volume/brightness OSD. Currently a local build from Arch's recipe plus a small patch set (`~/Documents/Projects/Coding/noctalia-patched`: an optional tabs-inside-the-card layout and swipe-to-switch-tab). The active configuration does not depend on those patches. The package is pinned via `IgnorePkg` in `/etc/pacman.conf`; see that project's README for updating.
+- **Compositor:** Niri — the stock Arch package.
+- **Shell:** Noctalia v5 (native C++/OpenGL) — bar, launcher, control center, notifications, lock screen, idle, wallpaper, clipboard history, polkit agent, volume/brightness OSD. Currently a local build from Arch's recipe plus a small patch set (`~/Documents/Projects/Coding/AI-Coded/Linux-Apps/noctalia-patched`: an optional tabs-inside-the-card layout, swipe-to-switch-tab, and the artwork-led Home media card). The desktop still works without those refinements. The package is pinned via `IgnorePkg` in `/etc/pacman.conf`; see that project's README for updating.
 - **Primary terminal:** Kitty
 - **Fallback terminal:** Alacritty
 - **File manager:** Yazi
 - **Wallpaper palette:** `wallpaper-palette` (local reusable tool) for Niri, Kitty, and Alacritty colors
+- **Wallpaper picker:** `bin/niri-wallpicker`, a coverflow strip drawn as a transparent overlay (Python, GTK4, `gtk4-layer-shell`); applies through Noctalia
 - **Removable media:** udiskie automount, plus the Yazi mount manager
 - **Screenshot annotation:** satty, on top of Niri's native capture
 
@@ -25,12 +26,15 @@ config/
 │   ├── local.example.kdl   # machine-specific example
 │   └── local.kdl           # active machine settings; ignored by Git
 ├── noctalia/               # shell configuration (bar layout, idle, wallpaper, hooks)
+├── fuzzel/                 # application launcher (Mod+Space); themed from the wallpaper palette
 ├── kitty/                  # primary terminal behavior and keybindings
 ├── alacritty/              # fallback terminal behavior
 ├── yazi/                   # terminal file manager and USB mount manager
-└── theme/                  # palette-to-component templates and renderer config
+├── fontconfig/             # system-wide font defaults (Adwaita Sans UI, JetBrains Mono code)
+└── theme/                  # palette-to-component templates (Niri, Kitty, Alacritty, Fuzzel)
 data/
-└── applications/           # per-user app launch overrides, including stable VLC on XWayland
+└── applications/           # per-user app launch overrides: stable VLC on XWayland, NoDisplay
+                            # entries that hide dependency-only tools from the launcher
 plugins/
 ├── dashboard/              # Noctalia plugin: the dashboard's tabs on the strip; hovering one opens it
 └── mullvad/                # Noctalia plugin: Mullvad status, toggle, and location picker (no Electron GUI)
@@ -100,7 +104,7 @@ several weighted colors from the complete image and renders a coordinated **dark
 palette for Niri, Kitty, and Alacritty. Generated output stays ignored so ordinary
 wallpaper changes never dirty Git.
 
-The reusable extractor lives in its own repository at `~/Projects/desktop-tools/wallpaper-palette` and is exposed through `~/.local/bin/wallpaper-palette`.
+The reusable extractor lives in its own repository at `~/Documents/Projects/Desktop-Tools/wallpaper-palette` and is exposed through `~/.local/bin/wallpaper-palette`.
 
 ```bash
 niri-auto-theme                 # regenerate from the wallpaper Noctalia is showing
@@ -109,8 +113,17 @@ niri-theme                      # show automatic and static modes
 niri-theme midnight             # temporarily use the static fallback
 ```
 
-Pick wallpapers with `Super+W`; the picker browses `~/Media/Pictures/Wallpapers`.
-Existing Kitty windows reload automatically.
+Pick wallpapers with `Super+W`: `bin/niri-wallpicker` draws one strip of tall
+thumbnails straight over the desktop (a transparent overlay layer, no window), the
+selected one biggest and the rest shrinking towards both edges. `←`/`→`, `h`/`l`,
+or the mouse wheel browse; `Enter`, `Space`, or clicking the selected tile applies;
+`Esc` or clicking elsewhere closes; pressing `Super+W` again closes it too. The
+current wallpaper is outlined in the palette's tertiary colour. It browses
+`~/Media/Pictures/Wallpapers` (Noctalia's `[wallpaper] directory`); `--dir` browses
+another folder, `--dim 0` drops the darkening, `--label` shows the file name.
+Thumbnails are cached in `~/.cache/niri-wallpicker/`. It needs `gtk4-layer-shell`,
+`python-gobject`, and `python-pillow`. Noctalia's own grid picker stays on
+`Super+Shift+W`. Existing Kitty windows reload automatically.
 
 ## Good wallpaper sources
 
@@ -148,7 +161,7 @@ noctalia msg <command>  # drive the shell from scripts; see docs.noctalia.dev/no
 - `Super+Shift+N` — Noctalia settings
 - `Super+B` — browser
 - `Super+E` — Yazi file manager (`M` opens the USB mount manager)
-- `Super+W` — wallpaper picker
+- `Super+W` — wallpaper picker (coverflow strip; `Super+Shift+W` for Noctalia's grid)
 - `Super+Shift+E` — session menu
 - `Super+Shift+V` — clipboard history
 - `Super+S` — interactive screenshot

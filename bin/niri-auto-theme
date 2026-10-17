@@ -21,7 +21,7 @@ IMAGE=$(readlink -f -- "$IMAGE")
 [[ -f "$IMAGE" ]] || { printf 'Wallpaper not found: %s\n' "$IMAGE" >&2; exit 1; }
 command -v wallpaper-palette >/dev/null || {
     printf 'wallpaper-palette is not installed in PATH.\n' >&2
-    printf 'Expected project: ~/Projects/desktop-tools/wallpaper-palette\n' >&2
+    printf 'Expected project: ~/Documents/Projects/Desktop-Tools/wallpaper-palette\n' >&2
     exit 1
 }
 mkdir -p "$GENERATED_DIR" "$STATE_DIR"
@@ -32,7 +32,7 @@ old_target=$(readlink "$CURRENT_LINK" 2>/dev/null || printf 'midnight')
 wallpaper-palette "$IMAGE" --clusters 10 --output "$PALETTE_NEXT"
 "$ROOT/bin/niri-render-theme.py" "$PALETTE_NEXT"
 
-for file in niri.kdl kitty.conf alacritty.toml palette.json; do
+for file in niri.kdl kitty.conf alacritty.toml fuzzel.ini palette.json; do
     [[ -s "$GENERATED_DIR/$file" ]] || { printf 'Theme renderer did not generate %s.\n' "$file" >&2; exit 1; }
 done
 

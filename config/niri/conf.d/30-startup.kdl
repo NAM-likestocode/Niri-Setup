@@ -1,6 +1,7 @@
 // Core desktop services. Each remains independently replaceable.
-// Noctalia provides the bar, launcher, notifications, lock screen, idle
-// actions, wallpaper, clipboard history, polkit agent, and volume/brightness
-// OSD. Configuration lives in config/noctalia/.
+// Noctalia provides the bar, notifications, lock screen, idle actions,
+// wallpaper, clipboard history, polkit agent, and volume/brightness OSD.
+// Configuration lives in config/noctalia/. The app launcher is Fuzzel
+// (config/fuzzel/), started on demand by Mod+Space.
 spawn-at-startup "noctalia"
 spawn-at-startup "udiskie"

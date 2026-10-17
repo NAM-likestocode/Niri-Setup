@@ -1,0 +1,5 @@
+# Hidden from the app launcher: the shell is already running
+[Desktop Entry]
+Type=Application
+Name=Noctalia
+NoDisplay=true

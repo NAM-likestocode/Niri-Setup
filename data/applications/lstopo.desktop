@@ -1,0 +1,5 @@
+# Hidden from the app launcher: hwloc diagnostic tool
+[Desktop Entry]
+Type=Application
+Name=Hardware Locality lstopo
+NoDisplay=true

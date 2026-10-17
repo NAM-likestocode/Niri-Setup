@@ -11,8 +11,8 @@ binds {
     XF86AudioPrev allow-when-locked=true { spawn "playerctl" "previous"; }
     XF86AudioNext allow-when-locked=true { spawn "playerctl" "next"; }
 
-    XF86MonBrightnessUp allow-when-locked=true { spawn "noctalia" "msg" "brightness-up"; }
-    XF86MonBrightnessDown allow-when-locked=true { spawn "noctalia" "msg" "brightness-down"; }
+    XF86MonBrightnessUp allow-when-locked=true { spawn "niri-brightness" "up"; }
+    XF86MonBrightnessDown allow-when-locked=true { spawn "niri-brightness" "down"; }
 
     Print hotkey-overlay-title="Interactive Screenshot" { screenshot; }
     Ctrl+Print hotkey-overlay-title="Screenshot Screen" { screenshot-screen; }

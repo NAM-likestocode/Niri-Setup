@@ -9,7 +9,10 @@
 # Panels opened by keybind, IPC, or hot corner hang from the top bar, so the
 # dashboard (control center) drops down from the top of the screen.
 panel_anchor_bar = "top"
-font_family = "JetBrainsMono Nerd Font"
+# UI font: Adwaita Sans (screen-tuned Inter, from adwaita-fonts); the same
+# family is the fontconfig sans-serif default (config/fontconfig) and the GTK
+# font, so shell and apps match. Terminals keep JetBrains Mono.
+font_family = "Adwaita Sans"
 polkit_agent = true
 setup_wizard_enabled = false
 clipboard_enabled = true
@@ -28,6 +31,15 @@ enable_community_templates = false
 [shell.panel]
 transparency_mode = "soft"
 
+# The app launcher is Fuzzel (config/fuzzel), not Noctalia's: Mod+Space and
+# the rail's launcher button both run it. Noctalia's own launcher is still
+# reachable via `noctalia msg panel-toggle launcher` (and the /emo, /calc
+# providers); keep it tidy for that case.
+[shell.launcher]
+compact = true
+show_app_origin_indicator = false
+categories = false
+
 # Local plugins live in this repository (plugins/<name>/plugin.toml).
 # Declaring any source replaces Noctalia's defaults, so the two store sources
 # are listed here as well.
@@ -37,7 +49,7 @@ enabled = ["fool/dashboard", "fool/mullvad"]
 [[plugins.source]]
 name = "niri-desktop"
 kind = "path"
-location = "~/Projects/niri-desktop/plugins"
+location = "~/Documents/Projects/Desktop-Config/niri-desktop/plugins"
 enabled = true
 
 [[plugins.source]]
@@ -66,7 +78,7 @@ action = "control-center"
 # The card has no tab bar of its own: the tabs live on the top strip
 # (plugins/dashboard) and hovering one opens the card on that tab. "top" would
 # put an icon bar inside the card instead (local addition, see
-# ~/Documents/Projects/Coding/noctalia-patched).
+# ~/Documents/Projects/Coding/AI-Coded/Linux-Apps/noctalia-patched).
 [control_center]
 width = 1000
 sidebar = "none"
@@ -142,11 +154,13 @@ opacity = 0.9
 # the card down beneath the strip on that tab. Left: now playing. Right:
 # performance and tools. Media lives here rather than on the rail because
 # Firefox keeps an idle player registered whenever it is open.
+# The strip keeps its gap (thickness + margin_edge) reserved even while hidden,
+# so it slides into empty space instead of covering windows.
 [bar.top]
 position = "top"
 auto_hide = true
 show_on_workspace_switch = false
-reserve_space = false
+reserve_space = true
 thickness = 52
 margin_edge = 8
 margin_ends = 200
@@ -194,6 +208,9 @@ capsule = true
 capsule_fill = "primary"
 capsule_foreground = "on_primary"
 capsule_padding = 8
+
+[widget.launcher.actions]
+left = "exec fuzzel"
 
 [widget.clock]
 vertical_format = "{:%H\n%M}"
@@ -295,7 +312,7 @@ fill_mode = "crop"
 transition_duration = 800
 
 [wallpaper.default]
-path = "~/Projects/niri-desktop/wallpapers/midnight.png"
+path = "~/Documents/Projects/Desktop-Config/niri-desktop/wallpapers/midnight.png"
 
 # Blurred wallpaper behind Niri's overview (see the layer-rule in
 # config/niri/conf.d/60-window-rules.kdl).
